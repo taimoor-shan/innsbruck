@@ -330,24 +330,24 @@ class TailPress_ACF
                         'width' => '50',
                     ),
                 ),
-                // array(
-                //     'key' => 'field_property_address',
-                //     'label' => 'Street Address',
-                //     'name' => 'property_address',
-                //     'type' => 'text',
-                //     'wrapper' => array(
-                //         'width' => '50',
-                //     ),
-                // ),
-                // array(
-                //     'key' => 'field_property_city_state',
-                //     'label' => 'City, State',
-                //     'name' => 'property_city_state',
-                //     'type' => 'text',
-                //     'wrapper' => array(
-                //         'width' => '50',
-                //     ),
-                // ),
+                array(
+                    'key' => 'field_property_address',
+                    'label' => 'Street Address',
+                    'name' => 'property_address',
+                    'type' => 'text',
+                    'wrapper' => array(
+                        'width' => '50',
+                    ),
+                ),
+                array(
+                    'key' => 'field_property_city_state',
+                    'label' => 'City, State',
+                    'name' => 'property_city_state',
+                    'type' => 'text',
+                    'wrapper' => array(
+                        'width' => '50',
+                    ),
+                ),
                 array(
                     'key' => 'field_size',
                     'label' => 'Size (m²)',

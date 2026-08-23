@@ -15,7 +15,7 @@
 
 <footer class="bg-[rgb(29,_32,_37)] text-neutral-50">
     <div class="ml-auto mr-auto w-full pt-16 pr-4 pb-6 pl-4 container">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-[32px]">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8">
             <div class="col-span-1 md:col-span-4">
 
                 <?php
@@ -28,7 +28,7 @@
                 }
                 ?>
 
-                <p class="mb-0 text-white text-[14px] leading-[20px]">
+                <p class="mb-0 text-white text-[14px] leading-[20px] mt-6">
                     <?php bloginfo('description'); ?>
                 </p>
             </div>

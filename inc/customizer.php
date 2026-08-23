@@ -68,6 +68,27 @@ function tailpress_customize_register($wp_customize)
         'type' => 'email',
     ));
 
+    // API Settings Section
+    $wp_customize->add_section('tailpress_api_section', array(
+        'title'    => __('API Settings', 'tailpress'),
+        'priority' => 125,
+    ));
+
+    // Google Maps API Key
+    $wp_customize->add_setting('google_maps_api_key', array(
+        'default'           => '',
+        'sanitize_callback' => 'sanitize_text_field',
+        'type'              => 'option',
+        'transport'         => 'refresh',
+    ));
+
+    $wp_customize->add_control('google_maps_api_key', array(
+        'label'       => __('Google Maps API Key', 'tailpress'),
+        'description' => __('Enter your Google Maps JavaScript API key. Used for map embeds on property pages.', 'tailpress'),
+        'section'     => 'tailpress_api_section',
+        'type'        => 'text',
+    ));
+
     // Blog Settings Section
     $wp_customize->add_section('tailpress_blog_section', array(
         'title' => __('Blog Settings', 'tailpress'),

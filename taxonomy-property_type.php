@@ -32,7 +32,7 @@ endif;?>
 
 <section class="bg-white py-10 md:pb-20 pt-10 mt-24">
     <div class="container mx-auto px-4">
-<h1 class="text-2xl lg:text-4xl mb-8"><?php echo single_term_title('', false);?> Units</h1>
+<h1 class="text-2xl lg:text-4xl mb-8"><?php echo single_term_title('', false);?></h1>
         <!-- Filter Bar -->
         <!-- <div class="mb-12 flex flex-wrap gap-6 justify-between">
 

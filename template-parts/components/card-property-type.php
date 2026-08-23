@@ -25,8 +25,7 @@ $term_name = $term->name;
         <div class="aspect-[16/10] overflow-hidden">
             <img src="<?php echo esc_url($card_image); ?>"
                  alt="<?php echo esc_attr($term_name); ?>"
-                 class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                 loading="lazy">
+                 class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
         </div>
     <?php endif; ?>
 

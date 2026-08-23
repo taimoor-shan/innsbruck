@@ -17,7 +17,7 @@ get_template_part('template-parts/components/hero', null, [
     'image' => $hero_image,
     'title' => $hero_title,
     'subtitle' => '',
-    'height' => 'h-[60vh]'
+    'height' => 'h-[500px]'
 ]);
 
 // 2. Intro Content Section

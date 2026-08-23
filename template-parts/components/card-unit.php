@@ -25,7 +25,7 @@ $badge_slug  = !empty($type) ? $type[0]->slug : '';
 // Get Terms for Badge
 $status = get_the_terms($post_id, 'property_status');
 $status_label = !empty($status) ? $status[0]->name : '';
-$is_sold = !empty($status) && $status[0]->slug === 'sold';
+$is_sold = !empty($status) && in_array($status[0]->slug, ['sold', 'booked'], true);
 
 $gallery_images = [];
 if (function_exists('tailpress_get_gallery_images')) {
@@ -46,7 +46,12 @@ if (empty($gallery)) {
 $carousel_id = 'carousel-' . $post_id;
 ?>
 
-<div class="rounded-lg border bg-white text-dark shadow-sm overflow-hidden transition-all h-full flex flex-col">
+<div class="rounded-lg border bg-white text-dark shadow-sm overflow-hidden transition-all h-full flex flex-col" itemscope itemtype="https://schema.org/Apartment">
+    <?php if ($size): ?><meta itemprop="floorSize" content="<?php echo esc_attr($size); ?> SQM"><?php endif; ?>
+    <?php if ($bedrooms): ?><meta itemprop="numberOfRooms" content="<?php echo esc_attr($bedrooms); ?>"><?php endif; ?>
+    <?php if ($image_url = get_the_post_thumbnail_url($post_id, 'large')): ?>
+    <meta itemprop="image" content="<?php echo esc_url($image_url); ?>">
+    <?php endif; ?>
 
     <!-- Carousel Section -->
     <div class="relative w-full group">
@@ -84,20 +89,22 @@ $carousel_id = 'carousel-' . $post_id;
                 </div>
                 <!-- Navigation Buttons -->
                 <div class="flex items-center gap-2 absolute bottom-4 right-4 z-10">
-                    <div
-                        class="card-prev w-8 h-8 bg-white/80 text-dark rounded-full flex items-center justify-center hover:bg-white transition-colors cursor-pointer">
+                    <button type="button"
+                        class="card-prev w-8 h-8 bg-white/80 text-dark rounded-full flex items-center justify-center hover:bg-white transition-colors cursor-pointer border-0"
+                        aria-label="Previous image">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                            stroke="currentColor" class="w-4 h-4">
+                            stroke="currentColor" class="w-4 h-4" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                         </svg>
-                    </div>
-                    <div
-                        class="card-next w-8 h-8 bg-white/80 text-dark rounded-full flex items-center justify-center hover:bg-white transition-colors cursor-pointer">
+                    </button>
+                    <button type="button"
+                        class="card-next w-8 h-8 bg-white/80 text-dark rounded-full flex items-center justify-center hover:bg-white transition-colors cursor-pointer border-0"
+                        aria-label="Next image">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                            stroke="currentColor" class="w-4 h-4">
+                            stroke="currentColor" class="w-4 h-4" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                         </svg>
-                    </div>
+                    </button>
                 </div>
             </div>
         <?php else: ?>
@@ -111,15 +118,15 @@ $carousel_id = 'carousel-' . $post_id;
     <!-- Details Section -->
     <div class="p-4 md:p-6 flex flex-col grow">
         <div class="mb-2 flex flex-wrap gap-1 justify-between items-start mb-4">
-            <h3 class="text-lg md:text-xl lg:text-2xl font-bold mb-0">
+            <h3 class="text-lg md:text-xl lg:text-2xl font-bold mb-0" itemprop="name">
                 <?php echo esc_html($title); ?>
             </h3>
-            <span class="text-primary text-lg md:text-xl font-bold">
+            <span class="text-primary text-lg md:text-xl font-bold" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
                 <?php if ($is_sold): ?>
                     <span class="text-sm md:text-base font-medium">Sold</span>
                 <?php elseif ($price): ?>
-                    €<?php echo number_format((float) $price, 0, ',', '.'); ?>
-               
+                    <span itemprop="price" content="<?php echo esc_attr($price); ?>">€<?php echo number_format((float) $price, 0, ',', '.'); ?></span>
+                    <meta itemprop="priceCurrency" content="EUR">
                 <?php endif; ?>
             </span>
         </div>
@@ -197,8 +204,9 @@ $carousel_id = 'carousel-' . $post_id;
             onclick="window.closeModal('modal-<?php echo $post_id; ?>')"></div>
         <div class="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[210] w-full max-w-3xl p-4">
             <div class="bg-white rounded-lg shadow-lg overflow-hidden relative">
-                <button class="absolute top-4 right-4 p-2 rounded-full bg-gray/10 hover:bg-gray/20 transition-colors"
-                    onclick="window.closeModal('modal-<?php echo $post_id; ?>')">
+                <button type="button" class="absolute top-4 right-4 p-2 rounded-full bg-gray/10 hover:bg-gray/20 transition-colors"
+                    onclick="window.closeModal('modal-<?php echo $post_id; ?>')"
+                    aria-label="<?php echo esc_attr(sprintf(__('Close layout modal for %s', 'tailpress'), $title)); ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                         class="w-5 h-5">
@@ -210,7 +218,7 @@ $carousel_id = 'carousel-' . $post_id;
                     <h3 class="text-xl font-bold mb-4">
                         <?php echo esc_html($title); ?> - Layout
                     </h3>
-                    <img src="<?php echo esc_url($floor_plan); ?>" alt="Floor Plan"
+                    <img src="<?php echo esc_url($floor_plan); ?>" alt="<?php echo esc_attr(sprintf(__('Floor Plan for %s', 'tailpress'), $title)); ?>"
                         class="w-full h-auto rounded-md border border-gray/20">
                 </div>
             </div>
@@ -247,3 +255,4 @@ $carousel_id = 'carousel-' . $post_id;
         })();
     </script>
 <?php endif; ?>
+

@@ -18,7 +18,9 @@ $video = $args['video'] ?? '';
 $content = $args['content'] ?? '';
 $buttons = $args['buttons'] ?? '';
 $height_class = $args['height'] ?? 'h-[50vh]';
-$width_class = $args['width'] ?? 'max-w-[40rem]';
+$position_class = $args['position'] ?? 'bg-[position:50%]';
+$width_class = $args['width'] ?? 'max-w-[35rem]';
+$text_class = $args['text'] ?? 'center';
 $title = $args['title'] ?? '';
 
 
@@ -32,9 +34,9 @@ if ($video) {
 }
 ?>
 
-<section class="items-center flex <?php echo esc_attr($height_class); ?> justify-start overflow-hidden relative mt-20">
+<section class="items-center flex <?php echo esc_attr($height_class); ?> justify-start overflow-hidden relative mt-19">
     <!-- Background image (always present as fallback / visible while video loads) -->
-    <div class="bg-center bg-cover absolute inset-0" style="background-image: url('<?php echo esc_url($image); ?>');">
+    <div class="<?php echo esc_attr($position_class); ?> bg-cover absolute inset-0" style="background-image: url('<?php echo esc_url($image); ?>');">
     </div>
 
     <?php if ($video): ?>
@@ -47,35 +49,32 @@ if ($video) {
 
     <!-- Gradient overlay -->
 <div class="absolute inset-0 bg-black/40"></div>
-    <div class="hero-content relative z-[10] text-white container mx-auto px-4 text-shadow">
-        <div class="<?php echo esc_attr($width_class); ?>">
-
+    <div class="hero-content relative z-[10] text-white container mx-auto px-4 text-shadow flex justify-<?php echo esc_attr($text_class); ?>">
+        <div class="<?php echo esc_attr($width_class); ?> text-<?php echo esc_attr($text_class); ?>">
             <?php if ($content): ?>
                 <?php echo $content; ?>
             <?php endif; ?>
             <?php if ($title): ?>
                 <h1 class="text-primary">
                     <?php echo $title; ?> Units
-
                 </h1>
             <?php endif; ?>
 
             <?php if ($buttons): ?>
-                <div class="mt-6 flex flex-wrap gap-3 md:gap-4">
+                <div class="mt-8 flex flex-wrap gap-3 md:gap-4 justify-<?php echo esc_attr($text_class); ?>">
                     <?php echo wp_kses_post($buttons); ?>
                 </div>
             <?php endif; ?>
-
         </div>
-
     </div>
 </section>
 
 <style>
     .hero-content h1 {
-        font-size: min(max(40px, 9vw), 52px);
+        font-size: min(max(46px, 9vw), 50px);
         line-height: 1.2;
 		font-weight:600;
+        margin-bottom: 16px;
 		
     }
 
@@ -83,6 +82,7 @@ if ($video) {
         .hero-content p {
             font-size: 20px;
             line-height: 28px;
+          
         }
     }
 </style>

@@ -60,9 +60,8 @@ if ($show_featured && $featured_post_id):
         $featured_categories = get_the_category($featured_post_id);
         $featured_category = !empty($featured_categories) ? $featured_categories[0] : null;
 ?>
-<section class="bg-accent py-12 md:py-20">
+<section class="bg-accent/50 pt-12 md:pt-20">
     <div class="container mx-auto px-4">
-        <div class="max-w-6xl mx-auto">
             <a href="<?php echo esc_url(get_permalink($featured_post)); ?>"
                class="block rounded-lg border border-gray/10 bg-white shadow-sm overflow-hidden hover:shadow-2xl transition-all featured-article group no-underline">
                 <div class="grid grid-cols-1 md:grid-cols-2">
@@ -106,7 +105,7 @@ if ($show_featured && $featured_post_id):
                     </div>
                 </div>
             </a>
-        </div>
+
     </div>
 </section>
 <?php

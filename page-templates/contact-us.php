@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Template Name: Contact Us
  *
@@ -16,7 +17,7 @@ $hero_image = get_the_post_thumbnail_url(get_the_ID(), 'full');
 get_template_part('template-parts/components/hero', null, [
     'image' => $hero_image,
     'content' => $content,
-    'height' => 'h-[60vh]'
+    'height' => 'h-[500px]'
 ]);
 
 // 2. Contact Info Data
@@ -29,11 +30,12 @@ $contact_email = get_theme_mod('contact_email', 'ibk.cityapartments@gmail.com');
 
 <section class="py-12 md:py-20 bg-background">
     <div class="container mx-auto px-4">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
-            <div class="lg:col-span-2">
-                <div class="rounded-lg bg-card text-card-foreground">
-                    <div class="px-4 md:px-6 lg:px-8 shadow-lg" style="padding-bottom: 0px;">
-                        <h2 class="text-xl md:text-3xl lg:text-3xl font-semibold mb-6 md:mb-10">Request Information</h2>
+        <h2 class="text-xl md:text-3xl lg:text-4xl font-semibold mb-6 md:mb-7">Request Information</h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-10 lg:gap-12 xl:gap-16 mx-auto">
+            <div class="lg:col-span-8">
+                <div class="rounded-lg bg-card text-card-foreground bg-[#f3f4f8] px-10 pt-10 pb-4">
+                    <div class="" style="padding-bottom: 0px;">
                         <!-- <form class="space-y-4 md:space-y-6">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                                 <div><label
@@ -105,15 +107,16 @@ $contact_email = get_theme_mod('contact_email', 'ibk.cityapartments@gmail.com');
                     </div>
                 </div>
             </div>
-            <div class="space-y-4 md:space-y-6">
+            <div class="lg:col-span-4">
                 <!-- <div class="rounded-lg bg-primary/5 text-primary-foreground">
                     <div class="p-4 md:p-6">
-                        <?php //the_content(); ?>
+                        <?php //the_content(); 
+                        ?>
                     </div>
                 </div> -->
-                <div class="rounded-lg border bg-card text-card-foreground border-primary contact_info">
-                    <div class="p-4 md:p-6">
-                        <h2 class="text-xl md:text-2xl font-medium mb-3 md:mb-4">Contact Information</h2>
+                <div class="rounded-lg border bg-dark text-light contact_info">
+                    <div class="p-4 md:p-8">
+                        <h2 class="text-xl md:text-2xl font-medium mb-4 md:mb-8">Contact Information</h2>
                         <div class="space-y-3 md:space-y-4">
                             <div class="flex items-start space-x-2 md:space-x-3"><svg xmlns="http://www.w3.org/2000/svg"
                                     width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"

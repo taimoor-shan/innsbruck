@@ -17,7 +17,7 @@ $excerpt = get_the_excerpt();
 get_template_part('template-parts/components/hero', null, [
     'image' => $hero_image,
     'content' => $content,
-    'height' => 'h-[50vh]'
+    'height' => 'h-[500px]'
 ]);
 
 // 2. Get Filter Terms
@@ -46,13 +46,13 @@ $loop_args = [
             <!-- Type Filter -->
             <?php if (!empty($property_types) && !is_wp_error($property_types)): ?>
                 <div class="flex flex-wrap justify-center gap-4">
-                    <button @click="updateFilter('type', '')"
+                    <button type="button" @click="updateFilter('type', '')"
                         class="inline-flex items-center justify-center font-medium no-underline transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none rounded-md appearance-none cursor-pointer h-9 px-3 text-[14px] leading-[20px]"
                         :class="!currentType ? 'bg-primary text-white hover:bg-primary/90 hover:text-white' : 'border border-gray/20 bg-white hover:bg-accent/90 hover:text-dark text-dark'">
                         All Types
                     </button>
                     <?php foreach ($property_types as $term): ?>
-                        <button @click="updateFilter('type', '<?php echo esc_js($term->slug); ?>')"
+                        <button type="button" @click="updateFilter('type', '<?php echo esc_js($term->slug); ?>')"
                             class="inline-flex items-center justify-center font-medium no-underline transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none rounded-md appearance-none cursor-pointer h-9 px-3 text-[14px] leading-[20px]"
                             :class="currentType === '<?php echo esc_js($term->slug); ?>' ? 'bg-primary text-white hover:bg-primary/90 hover:text-white' : 'border border-gray/20 bg-white hover:bg-accent/90 hover:text-dark text-dark'">
                             <?php echo esc_html($term->name); ?>
@@ -66,13 +66,13 @@ $loop_args = [
             <?php if (!empty($property_statuses) && !is_wp_error($property_statuses)): ?>
                 <div class="flex flex-wrap justify-center gap-4">
                     <span class="text-primay self-center mr-2">Status:</span>
-                    <button @click="updateFilter('status', '')"
+                    <button type="button" @click="updateFilter('status', '')"
                         class="inline-flex items-center justify-center font-medium no-underline transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none rounded-md appearance-none cursor-pointer h-9 px-3 text-[14px] leading-[20px]"
                         :class="!currentStatus ? 'bg-primary text-white hover:bg-primary/90 hover:text-white' : 'border border-gray/20 bg-white hover:bg-accent/90 hover:text-dark text-dark'">
                         Any
                     </button>
                     <?php foreach ($property_statuses as $term): ?>
-                        <button @click="updateFilter('status', '<?php echo esc_js($term->slug); ?>')"
+                        <button type="button" @click="updateFilter('status', '<?php echo esc_js($term->slug); ?>')"
                             class="inline-flex items-center justify-center font-medium no-underline transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none rounded-md appearance-none cursor-pointer h-9 px-3 text-[14px] leading-[20px]"
                             :class="currentStatus === '<?php echo esc_js($term->slug); ?>' ? 'bg-primary text-white hover:bg-primary/90 hover:text-white' : 'border border-gray/20 bg-white hover:bg-accent/90 hover:text-dark text-dark'">
                             <?php echo esc_html($term->name); ?>

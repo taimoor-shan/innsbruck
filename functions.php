@@ -429,7 +429,7 @@ function tailpress_enqueue_single_property_assets()
 
     // Google Maps JavaScript API
     $gmaps_src = add_query_arg(array(
-        'key'       => 'AIzaSyBs-I0fDGA9EDgn6YEoqSRLSenCrgtC8-8',
+        'key'       => get_option('google_maps_api_key', ''),
         'libraries' => 'places',
         'callback'  => 'initPropertyMap',
     ), 'https://maps.googleapis.com/maps/api/js');
@@ -463,6 +463,33 @@ add_action('wp_enqueue_scripts', 'tailpress_enqueue_single_property_assets');
 add_filter('wpcf7_autop_or_not', '__return_false');
 
 /**
+ * Redirect sold property detail pages to 404.
+ * Prevents direct access to single accommodation pages
+ * when the property has the "sold" property_status term.
+ */
+function tailpress_disable_sold_property_permalink(): void
+{
+    if (!is_singular('accommodation')) {
+        return;
+    }
+
+    $status_terms = get_the_terms(get_the_ID(), 'property_status');
+
+    if (!empty($status_terms) && !is_wp_error($status_terms)) {
+        foreach ($status_terms as $term) {
+            if (in_array($term->slug, ['sold', 'booked'], true)) {
+                global $wp_query;
+                $wp_query->set_404();
+                status_header(404);
+                nocache_headers();
+                return;
+            }
+        }
+    }
+}
+// add_action('template_redirect', 'tailpress_disable_sold_property_permalink');
+
+/**
  * Custom order to show 'sold' properties last.
  * Triggered by 'sort_sold_last' query var.
  */
@@ -489,3 +516,60 @@ add_filter('posts_orderby', function ($orderby, $query) {
     }
     return $orderby;
 }, 10, 2);
+
+/**
+ * Ensure alt text is present on all WordPress attachment images for SEO.
+ *
+ * Covers the_post_thumbnail(), get_the_post_thumbnail(), wp_get_attachment_image(),
+ * and any other function that uses wp_get_attachment_image() internally.
+ */
+function tailpress_ensure_image_alt_text($attr, $attachment, $size)
+{
+    // Fill in missing alt text from the media library meta, falling back to attachment title
+    if (empty($attr['alt']) && is_object($attachment)) {
+        $alt = get_post_meta($attachment->ID, '_wp_attachment_image_alt', true);
+        if (empty($alt)) {
+            $alt = get_the_title($attachment->ID) ?: '';
+        }
+        $attr['alt'] = $alt;
+    }
+
+    return $attr;
+}
+add_filter('wp_get_attachment_image_attributes', 'tailpress_ensure_image_alt_text', 99, 3);
+// CONTACT FORM 7 DATE VALIDATION 
+add_filter('wpcf7_validate_date*', 'validate_cf7_checkin_date', 20, 2);
+
+function validate_cf7_checkin_date($result, $tag) {
+
+    if ($tag->name !== 'check-in') {
+        return $result;
+    }
+
+    $value = isset($_POST['check-in']) ? sanitize_text_field($_POST['check-in']) : '';
+
+    if (empty($value)) {
+        return $result;
+    }
+
+    $selected = DateTime::createFromFormat('Y-m-d', $value);
+    $today = new DateTime('today');
+
+    if (!$selected || $selected < $today) {
+        $result->invalidate(
+            $tag,
+            'Please select today or a future check-in date.'
+        );
+    }
+
+    return $result;
+}
+
+add_filter('wpcf7_validate_number*', function($result, $tag) {
+
+    if ($tag->name === 'guests') {
+        $result->invalidate($tag, 'Validation is working.');
+    }
+
+    return $result;
+}, 20, 2);

@@ -31,6 +31,20 @@ $location_string = implode(', ', $location_parts);
 $type_terms = get_the_terms($post_id, 'property_type');
 $status_terms = get_the_terms($post_id, 'property_status');
 
+// Bail if property is sold — detail page is disabled for sold properties.
+$is_sold = false;
+if (!empty($status_terms) && !is_wp_error($status_terms)) {
+    foreach ($status_terms as $term) {
+        if (in_array($term->slug, ['sold', 'booked'], true)) {
+            $is_sold = true;
+            break;
+        }
+    }
+}
+if ($is_sold) {
+    return;
+}
+
 // Gallery images
 $gallery_images = [];
 if (function_exists('tailpress_get_gallery_images')) {
@@ -47,7 +61,18 @@ $total_images = count($gallery_images);
 $carousel_id = 'property-hero-' . $post_id;
 ?>
 
-<article id="post-<?php the_ID(); ?>" <?php post_class('bg-white'); ?>>
+<article id="post-<?php the_ID(); ?>" <?php post_class('bg-white'); ?> itemscope itemtype="https://schema.org/Apartment">
+    <?php if ($size): ?><meta itemprop="floorSize" content="<?php echo esc_attr($size); ?> SQM"><?php endif; ?>
+    <?php if ($bedrooms): ?><meta itemprop="numberOfRooms" content="<?php echo esc_attr($bedrooms); ?>"><?php endif; ?>
+    <?php if ($latitude && $longitude): ?>
+    <div itemprop="geo" itemscope itemtype="https://schema.org/GeoCoordinates" style="display:none">
+        <meta itemprop="latitude" content="<?php echo esc_attr($latitude); ?>">
+        <meta itemprop="longitude" content="<?php echo esc_attr($longitude); ?>">
+    </div>
+    <?php endif; ?>
+    <?php if ($image_url = get_the_post_thumbnail_url(get_the_ID(), 'full')): ?>
+    <meta itemprop="image" content="<?php echo esc_url($image_url); ?>">
+    <?php endif; ?>
     <div class="container mx-auto px-4 pt-24 pb-8 md:pt-28 md:pb-12">
         <!-- Hero Gallery: Bento Grid (lg+) + Swiper (<lg) -->
         <?php if (!empty($gallery_images)): ?>
@@ -81,8 +106,8 @@ $carousel_id = 'property-hero-' . $post_id;
                                 <div class="swiper-slide">
                                     <div class="aspect-[3/2]">
                                         <img src="<?php echo esc_url($image['url']); ?>"
-                                            alt="<?php echo esc_attr($image['alt']); ?>"
-                                            class="w-full h-full object-cover">
+                                            alt="<?php echo esc_attr($image['alt'] ?: get_the_title()); ?>"
+                                            class="w-full h-full object-cover" itemprop="image">
                                     </div>
                                 </div>
                             <?php endforeach; ?>
@@ -123,7 +148,7 @@ $carousel_id = 'property-hero-' . $post_id;
                                 data-caption="<?php echo esc_attr($gallery_images[0]['alt'] ?: get_the_title()); ?>"
                                 class="block w-full h-full group">
                                 <img src="<?php echo esc_url($gallery_images[0]['url']); ?>"
-                                    alt="<?php echo esc_attr($gallery_images[0]['alt']); ?>"
+                                    alt="<?php echo esc_attr($gallery_images[0]['alt'] ?: get_the_title()); ?>"
                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                             </a>
                         </div>
@@ -135,7 +160,7 @@ $carousel_id = 'property-hero-' . $post_id;
                                 data-caption="<?php echo esc_attr($gallery_images[0]['alt'] ?: get_the_title()); ?>"
                                 class="col-span-3 relative block overflow-hidden rounded-lg group">
                                 <img src="<?php echo esc_url($gallery_images[0]['url']); ?>"
-                                    alt="<?php echo esc_attr($gallery_images[0]['alt']); ?>"
+                                    alt="<?php echo esc_attr($gallery_images[0]['alt'] ?: get_the_title()); ?>"
                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                             </a>
                             <a href="<?php echo esc_url($gallery_images[1]['url']); ?>"
@@ -143,7 +168,7 @@ $carousel_id = 'property-hero-' . $post_id;
                                 data-caption="<?php echo esc_attr($gallery_images[1]['alt'] ?: get_the_title()); ?>"
                                 class="col-span-2 relative block overflow-hidden rounded-lg group">
                                 <img src="<?php echo esc_url($gallery_images[1]['url']); ?>"
-                                    alt="<?php echo esc_attr($gallery_images[1]['alt']); ?>"
+                                    alt="<?php echo esc_attr($gallery_images[1]['alt'] ?: get_the_title()); ?>"
                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                             </a>
                         </div>
@@ -156,7 +181,7 @@ $carousel_id = 'property-hero-' . $post_id;
                                 data-caption="<?php echo esc_attr($gallery_images[0]['alt'] ?: get_the_title()); ?>"
                                 class="col-span-8 row-span-2 relative block overflow-hidden rounded-lg group shadow">
                                 <img src="<?php echo esc_url($gallery_images[0]['url']); ?>"
-                                    alt="<?php echo esc_attr($gallery_images[0]['alt']); ?>"
+                                    alt="<?php echo esc_attr($gallery_images[0]['alt'] ?: get_the_title()); ?>"
                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                             </a>
                             <!-- Top-right image -->
@@ -165,7 +190,7 @@ $carousel_id = 'property-hero-' . $post_id;
                                 data-caption="<?php echo esc_attr($gallery_images[1]['alt'] ?: get_the_title()); ?>"
                                 class="col-span-4 relative block overflow-hidden rounded-lg group shadow">
                                 <img src="<?php echo esc_url($gallery_images[1]['url']); ?>"
-                                    alt="<?php echo esc_attr($gallery_images[1]['alt']); ?>"
+                                    alt="<?php echo esc_attr($gallery_images[1]['alt'] ?: get_the_title()); ?>"
                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                             </a>
                             <!-- Bottom-right image -->
@@ -174,7 +199,7 @@ $carousel_id = 'property-hero-' . $post_id;
                                 data-caption="<?php echo esc_attr($gallery_images[2]['alt'] ?: get_the_title()); ?>"
                                 class="col-span-4 relative block overflow-hidden rounded-lg group shadow">
                                 <img src="<?php echo esc_url($gallery_images[2]['url']); ?>"
-                                    alt="<?php echo esc_attr($gallery_images[2]['alt']); ?>"
+                                    alt="<?php echo esc_attr($gallery_images[2]['alt'] ?: get_the_title()); ?>"
                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                                 <?php if ($total_images > 3): ?>
                                     <div class="absolute bottom-3 right-4 rounded-full bg-dark px-4 py-1 lh-1">
@@ -207,11 +232,14 @@ $carousel_id = 'property-hero-' . $post_id;
                     <!-- Badges -->
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
-                            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-dark mb-1">
+                            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-dark mb-1" itemprop="name">
                                 <?php the_title(); ?>
                             </h1>
                             <?php if ($location_string): ?>
-                                <p class="text-gray flex items-center gap-1.5 mb-0 text-sm md:text-base">
+                                <p class="text-gray flex items-center gap-1.5 mb-0 text-sm md:text-base" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+                                    <meta itemprop="streetAddress" content="<?php echo esc_attr($address); ?>">
+                                    <meta itemprop="addressLocality" content="<?php echo esc_attr($city_state); ?>">
+                                    <meta itemprop="addressCountry" content="AT">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-primary shrink-0">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -224,8 +252,9 @@ $carousel_id = 'property-hero-' . $post_id;
                             <?php endif; ?>
                         </div>
                         <?php if ($price): ?>
-                            <span class="text-2xl md:text-3xl font-bold text-dark whitespace-nowrap">
-                                €<?php echo number_format((float) $price, 0, ',', '.'); ?>
+                            <span class="text-2xl md:text-3xl font-bold text-dark whitespace-nowrap" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                                <span itemprop="price" content="<?php echo esc_attr($price); ?>">€<?php echo number_format((float) $price, 0, ',', '.'); ?></span>
+                                <meta itemprop="priceCurrency" content="EUR">
                             </span>
                         <?php endif; ?>
                     </div>
@@ -279,7 +308,7 @@ $carousel_id = 'property-hero-' . $post_id;
                 <!-- Description -->
                 <div class="mb-8 md:mb-10">
                    
-                    <div class="entry-content">
+                    <div class="entry-content" itemprop="description">
                         <?php the_content(); ?>
                     </div>
                 </div>
@@ -291,7 +320,7 @@ $carousel_id = 'property-hero-' . $post_id;
                         <a href="<?php echo esc_url($layout_image); ?>" data-fancybox="layout-plan"
                             data-caption="Layout Plan"
                             class="block rounded-lg border border-gray/10 overflow-hidden relative transition-shadow duration-300 hover:shadow-lg">
-                            <img src="<?php echo esc_url($layout_image); ?>" alt="Layout Plan" class="w-full h-auto block">
+                            <img src="<?php echo esc_url($layout_image); ?>" alt="<?php echo esc_attr(sprintf(__('Layout Plan for %s', 'tailpress'), get_the_title())); ?>" class="w-full h-auto block">
                         </a>
                     </div>
                 <?php endif; ?>
@@ -338,7 +367,7 @@ $carousel_id = 'property-hero-' . $post_id;
                 <div class="lg:sticky lg:top-24 space-y-6">
 
                     <!-- Contact Form Card -->
-                    <div class="rounded-lg bg-primary/20 p-6" style="padding-bottom: 0;">
+                    <div class="rounded-lg bg-primary/20 p-6 border border-black" style="padding-bottom: 0;">
                         <h3 class="text-xl lg:text-[26px] font-semibold text-dark mb-1">Interested in this property?</h3>
                         <p class="text-dark text-sm mb-6">Fill out the form and we'll get back to you shortly.</p>
 
@@ -680,9 +709,9 @@ $carousel_id = 'property-hero-' . $post_id;
 
     document.addEventListener('DOMContentLoaded', function() {
 
-        var addressField = document.getElementById("property_address");
-        if (addressField) {
-            addressField.value = "<?php echo esc_js($address); ?>";
+        var titleField = document.getElementById("property-title");
+        if (titleField) {
+            titleField.value = "<?php the_title(); ?>";
         }
 
         // Hero Swiper

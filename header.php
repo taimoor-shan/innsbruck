@@ -23,7 +23,7 @@
         <?php do_action('tailpress_header'); ?>
 
         <nav class=" fixed left-0 top-0 right-0 bg-[rgb(29,_32,_37)] z-[50]">
-            <div class="ml-auto mr-auto w-full p-4 container">
+            <div class="ml-auto mr-auto w-full py-4 container">
                 <div x-data="{ open: false }" class="items-center flex justify-between w-full">
                     <?php if (has_custom_logo()): ?>
                         <?php the_custom_logo(); ?>
@@ -36,9 +36,10 @@
                     <?php endif; ?>
 
                     <!-- Mobile Menu Button -->
-                    <button @click="open = ! open" class="md:hidden text-white p-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                            stroke="currentColor" class="size-6">
+                    <button @click="open = ! open" class="md:hidden text-white p-2"
+                        aria-label="Toggle menu" :aria-expanded="open" aria-controls="mobile-menu">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1"
+                            stroke="currentColor" class="size-10">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                         </svg>
@@ -64,13 +65,13 @@
                     </div>
 
                     <!-- Mobile Menu Dropdown -->
-                    <div x-show="open" x-transition:enter="transition ease-out duration-200"
+                    <div id="mobile-menu" x-show="open" x-transition:enter="transition ease-out duration-200"
                         x-transition:enter-start="opacity-0 -translate-y-2"
                         x-transition:enter-end="opacity-100 translate-y-0"
                         x-transition:leave="transition ease-in duration-150"
                         x-transition:leave-start="opacity-100 translate-y-0"
                         x-transition:leave-end="opacity-0 -translate-y-2" @click.away="open = false"
-                        class="absolute top-full left-0 w-full bg-[#1d2025] border-t border-[rgba(48,171,232,0.2)] p-4 shadow-lg md:hidden flex flex-col gap-4">
+                        class="absolute top-full left-0 w-full bg-[#1d2025] border-t border-[rgba(48,171,232,0.2)] p-8 shadow-lg md:hidden flex flex-col gap-4">
                         <?php
                         wp_nav_menu([
                             'theme_location' => 'primary',

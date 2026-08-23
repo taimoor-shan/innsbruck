@@ -33,26 +33,28 @@ $hero_buttons = ob_get_clean();
 get_template_part('template-parts/components/hero', null, [
     'image' => $featured_image,
     'video' => $hero_video,
-    'height' => 'h-[80vh]',
+    'height' => 'h-[610px]',
+    'text' => 'start',
     'content' => $content,
     'buttons' => $hero_buttons,
+    'position' => 'bg-[position:50%]',
 ]);
 ?>
 
-<section class="bg-white pt-10 pr-0 pb-20 pl-0">
+<section class="bg-white py-20 flex-row">
     <div class="ml-auto mr-auto w-full pt-0 pr-4 pb-0 pl-4 container">
-        <div class="text-center mb-[64px] secTitle">
-            <h2 class="text-center text-3xl mb-[16px] md:text-[36px] leading-[40px]">
+        <div class="text-center mb-[64px]">
+            <h2 class="text-start text-3xl mb-[16px] md:text-[36px] leading-[40px]">
                 <?php echo get_field('projects_trust_title') ?: 'Crafted for Every Stay'; ?>
             </h2>
-            <p class="ml-auto mr-auto text-center text-gray text-[18px] leading-[28px] max-w-2xl">
+            <p class="text-start text-gray text-[18px] leading-[28px] max-w-2xl">
 
             <?php echo get_field('projects_trust_subtitle') ?: "Whether you're here for the slopes, the culture, or business — our apartments set the standard for Alpine accommodation."; ?>
           
         </p>
         </div>
 
-        <div class="grid gap-[32px] grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-4 md:gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
             <?php
             if (have_rows('benefits_list')):
                 while (have_rows('benefits_list')):
@@ -98,7 +100,7 @@ get_template_part('template-parts/components/hero', null, [
             </p>
         </div>
 
-        <div class="grid gap-[32px] grid-cols-1 md:grid-cols-2">
+        <div class="grid gap-4 md:gap-8 grid-cols-1 md:grid-cols-2">
             <?php
             $property_types = get_terms(['taxonomy' => 'property_type', 'hide_empty' => false]);
             if (!empty($property_types) && !is_wp_error($property_types)):
@@ -118,7 +120,7 @@ get_template_part('template-parts/components/hero', null, [
     <div class="ml-auto mr-auto w-full pt-0 pr-4 pb-0 pl-4 container">
         <div class="flex flex-wrap justify-between items-end  gap-6 mb-10">
             <div class="left">
-                <h2 class=" mb-[16px] text-3xl md:text-[36px] leading-[40px] max-w-sm">
+                <h2 class=" mb-0 text-3xl md:text-[36px] leading-[40px] max-w-sm">
                     <?php echo get_field('accommodations_title') ?: 'Featured Accomodations'; ?>
                 </h2>
                 <!-- <p class="text-gray/90 text-[18px] leading-[28px]">
@@ -127,7 +129,7 @@ get_template_part('template-parts/components/hero', null, [
             </div>
             <div class="hidden lg:block">
                 <?php get_template_part('template-parts/components/button', null, [
-                    'href' => home_url('/all-properties'), // Placeholder for the all-properties page we will build
+                    'href' => home_url('/apartments'), // Placeholder for the all-properties page we will build
                     'text' => 'View All',
                     'style' => 'outline',
                 ]); ?>
@@ -143,7 +145,7 @@ get_template_part('template-parts/components/hero', null, [
         ?>
  <div class="lg:hidden mt-12 mx-auto flex justify-center">
                 <?php get_template_part('template-parts/components/button', null, [
-                    'href' => home_url('/all-properties'), // Placeholder for the all-properties page we will build
+                    'href' => home_url('/apartments'), // Placeholder for the all-properties page we will build
                     'text' => 'View All',
                     'style' => 'outline',
                 ]); ?>

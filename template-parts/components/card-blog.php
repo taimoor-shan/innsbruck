@@ -53,7 +53,6 @@ $primary_category = !empty($categories) ? $categories[0] : null;
             <?php echo get_the_post_thumbnail($post_id, 'large', [
                 'class' => 'w-full h-full object-cover',
                 'itemprop' => 'image',
-                'loading' => 'lazy',
             ]); ?>
         </a>
     <?php endif; ?>
