@@ -1,0 +1,27 @@
+# Files in themes/tailpress the server doesn't need, on top of
+# exclude-common.txt. rsync filter syntax: a leading / means the theme root.
+# The server needs the PHP templates, style.css, theme.json, screenshot.png,
+# assets/, src/, dist/ (built in CI) and vendor/ (composer install in CI).
+# Keep the "ignore" list in deploy/sftp.example.json in step with these files.
+
+# Build inputs
+/resources/
+/src-unused/
+/package.json
+/package-lock.json
+/composer.json
+/composer.lock
+/vite.config.*
+/tailwind.config.*
+/postcss.config.*
+/.nvmrc
+/.distignore
+/.graphifyignore
+
+# Notes, docs and design files
+*.md
+*.MD
+/docs/
+/app.tsx
+/Tirol-region.html
+/safelist.txt

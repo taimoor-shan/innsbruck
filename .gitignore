@@ -1,11 +1,27 @@
+# The repo root is wp-content. Git tracks only our theme, our own ica-*
+# plugins and the deploy tooling. WordPress core, uploads, backups and
+# third-party plugins stay out of git; content lives in the database.
+/*
+!/.gitignore
+!/.github/
+!/deploy/
+!/README.md
+!/themes/
+/themes/*
+!/themes/tailpress/
+!/plugins/
+/plugins/*
+!/plugins/ica-*/
 
-/node_modules
-/dist
-/vendor
-/wp-config.php
-/.fleet
-/.idea
-/.nova
-/.vscode
-/.zed
-
+# Never commit credentials, local editor state or AI-tool state.
+.vscode/sftp.json
+wp-config.php
+.env
+.env.*
+*.sql
+*.log
+.DS_Store
+node_modules/
+.kilo/
+.kilocode/
+.claude/settings.local.json
