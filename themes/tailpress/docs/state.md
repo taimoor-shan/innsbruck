@@ -45,7 +45,7 @@ _Record anything the agent tried and failed to do._
 | Issue | Details | Status |
 | ----- | ------- | ------ |
 | `DISALLOW_FILE_EDIT` not set on production | Cowboy can't reach `wp-config.php` (it sits outside wp-content), its `wp_cli` tool blocks `config set`, and WP-CLI isn't installed on the server. The line has to be added by hand. | Open |
-| Real SFTP upload untested | Outbound port 22 is blocked on the dev Mac's network and a local sshd test was refused, so `deploy.sh` has only run against a `file://` fake server. The first CI run must be a dry run. | Open |
+| Production `REMOTE_WP_CONTENT` doesn't reach the live site | The 6 Dec 13:01 dry run logged in over SFTP from GitHub but found no theme or plugins under `/clickandbuilds/InnsbruckCityApartments/wp-content`: it would have uploaded all 322 files as new and removed nothing. The SFTP user probably has its own root folder (then the path is `/wp-content`). `deploy.sh` now stops on such a path and lists what the account sees. | Open |
 | Live `themes/tailpress/.vscode/sftp.json` is publicly readable and holds an SFTP password | Not on the owner's delete list, so it waits for their go-ahead (the first real deploy also removes it). The password must be changed in IONOS either way: the file has been public since 2 Oct. | Open |
 
 ---
@@ -74,7 +74,7 @@ Production cleanup (2026-12-06, through Cowboy): 65 files removed from the live 
 ## Next Steps
 
 - Change the SFTP password in IONOS (the old one is public in the live theme's `.vscode/sftp.json`), then delete that file.
-- Add the production and staging environment secrets and variables (README.md), run a dry run, then set DEPLOY_ENABLED=true.
+- Fix `REMOTE_WP_CONTENT` for the production SFTP user and run the dry run again: it must list the old junk for removal, not upload every file as new. Then set DEPLOY_ENABLED=true.
 - First real deploy removes the rest of the junk in the live theme folder (.git, node_modules, .vscode, notes and source files, empty dot folders).
 - Add `define( 'DISALLOW_FILE_EDIT', true );` to production `wp-config.php` by hand; create the staging site and push main to staging; turn off Cowboy's file-write tools on production after the first successful deploy.
 - Begin using this blackboard after every task per the rules in `.agent/rules/blackboard.md`.
