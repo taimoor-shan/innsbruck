@@ -11,7 +11,8 @@
 # and the manifest that points at the new assets, then old assets are pruned.
 #
 # Environment:
-#   REMOTE_WP_CONTENT  wp-content path as the SFTP account sees it (required)
+#   REMOTE_WP_CONTENT  full wp-content path as the SFTP account sees it
+#                      (required; on IONOS the Absolute path, /kunden/homepages/...)
 #   SFTP_HOST, SFTP_USER, SFTP_PORT (default 22)
 #   SFTP_PRIVATE_KEY   private key (preferred) ... or SFTP_PASSWORD
 #   SFTP_KNOWN_HOSTS   known_hosts line(s) for the server; when empty the key is
@@ -66,6 +67,30 @@ else
     fi
 fi
 
+# Settings and connection shared by every lftp session.
+header() { # header [cmd:fail-exit value, default yes]
+    echo "set cmd:fail-exit ${1:-yes}"
+    echo "set net:max-retries 3"
+    echo "set net:reconnect-interval-base 5"
+    echo "set net:timeout 30"
+    if [ -n "$SSH" ]; then echo "set sftp:connect-program \"$SSH\""; fi
+    echo "open $OPEN \"$URL\""
+}
+
+# Before changing anything, check that REMOTE is a wp-content folder for this
+# account. Hosting panels often show paths relative to the web root, which an
+# SFTP server may not resolve (IONOS wants the full /kunden/homepages/... path),
+# and mirroring to a path that doesn't exist would upload a second copy there.
+{ header; echo "cls -1d \"$REMOTE/themes\" \"$REMOTE/plugins\""; } > "$TMP/check.lftp"
+if ! lftp -f "$TMP/check.lftp" > "$TMP/check.log" 2>&1; then
+    echo "deploy: no themes/ and plugins/ folders under $REMOTE for this account:" >&2
+    sed 's/^/  /' "$TMP/check.log" >&2
+    echo "deploy: this is where the account logs in, and what it sees there:" >&2
+    { header no; echo "pwd"; echo "cls -1"; } > "$TMP/look.lftp"
+    lftp -f "$TMP/look.lftp" 2>&1 | sed 's/^/  /' >&2 || true
+    die "set REMOTE_WP_CONTENT to the full wp-content path as this account sees it (on IONOS, the Absolute path on the SFTP user's page, which starts with /kunden/homepages/)"
+fi
+
 if [ "$DRY_RUN" = 1 ]; then
     DRY="--dry-run"
     echo "DRY RUN: nothing on the server will change."
@@ -77,12 +102,7 @@ L="$PKG/themes/tailpress"
 R="$REMOTE/themes/tailpress"
 
 {
-    echo "set cmd:fail-exit yes"
-    echo "set net:max-retries 3"
-    echo "set net:reconnect-interval-base 5"
-    echo "set net:timeout 30"
-    if [ -n "$SSH" ]; then echo "set sftp:connect-program \"$SSH\""; fi
-    echo "open $OPEN \"$URL\""
+    header
     # 1. PHP dependencies, so new classes exist before templates use them
     echo "$MIRROR --delete \"$L/vendor\" \"$R/vendor\""
     # 2. new hashed CSS/JS next to the old ones; pages keep loading the old ones
