@@ -44,7 +44,9 @@ _Record anything the agent tried and failed to do._
 
 | Issue | Details | Status |
 | ----- | ------- | ------ |
-|       |         |        |
+| `DISALLOW_FILE_EDIT` not set on production | Cowboy can't reach `wp-config.php` (it sits outside wp-content), its `wp_cli` tool blocks `config set`, and WP-CLI isn't installed on the server. The line has to be added by hand. | Open |
+| Real SFTP upload untested | Outbound port 22 is blocked on the dev Mac's network and a local sshd test was refused, so `deploy.sh` has only run against a `file://` fake server. The first CI run must be a dry run. | Open |
+| Live `themes/tailpress/.vscode/sftp.json` is publicly readable and holds an SFTP password | Not on the owner's delete list, so it waits for their go-ahead (the first real deploy also removes it). The password must be changed in IONOS either way: the file has been public since 2 Oct. | Open |
 
 ---
 
@@ -65,11 +67,14 @@ _Last updated: 2026-12-06_
 
 Deploy pipeline: live server edits reconciled into git (11 theme files, 3 ica plugins), repo re-rooted at wp-content, Tailwind scans plugins and safelists PHP-built classes, Vite hashes file names, GitHub Action builds and deploys over SFTP with Cloudflare purge. See README.md at the repo root.
 
+Production cleanup (2026-12-06, through Cowboy): 65 files removed from the live theme folder: everything in `.claude/`, `.cursor/`, `.agent/` and `.codegraph/`, `CLAUDE.md`, `.DS_Store`, the theme's `wp-config.php` copy and all of `graphify-out/`. Still there until the first real deploy: `.git/` (HTTP 403), `node_modules/`, `.vscode/sftp.json`, notes and source files in the theme root, and the empty dot folders.
+
 ---
 
 ## Next Steps
 
+- Change the SFTP password in IONOS (the old one is public in the live theme's `.vscode/sftp.json`), then delete that file.
 - Add the production and staging environment secrets and variables (README.md), run a dry run, then set DEPLOY_ENABLED=true.
-- First real deploy removes the junk in the live theme folder (.git, node_modules, CLAUDE.md, sftp.json, wp-config copy ...).
-- Set DISALLOW_FILE_EDIT on production; create the staging site; turn off Cowboy's file-write tools on production.
+- First real deploy removes the rest of the junk in the live theme folder (.git, node_modules, .vscode, notes and source files, empty dot folders).
+- Add `define( 'DISALLOW_FILE_EDIT', true );` to production `wp-config.php` by hand; create the staging site and push main to staging; turn off Cowboy's file-write tools on production after the first successful deploy.
 - Begin using this blackboard after every task per the rules in `.agent/rules/blackboard.md`.
