@@ -56,7 +56,7 @@ export default function App() {
                                 <h2 className="font-bold text-center mb-[16px] text-[36px] leading-[40px]">Benefits of Innsbruck City Apartments</h2>
                                 <p className="ml-auto mr-auto text-center text-[rgb(107,_114,_128)] text-[18px] leading-[28px] max-w-2xl" style={{ "textDecoration": "rgb(107, 114, 128)" }}>Discover our Luxury and Premium apartments</p>
                             </div>
-                            <div className="grid gap-[32px]" style={{ "gridTemplateColumns": "repeat(4, minmax(0px, 1fr))" }}>
+                            <div className="grid gap-4 md:gap-8" style={{ "gridTemplateColumns": "repeat(4, minmax(0px, 1fr))" }}>
                                 <div className="border bg-white border-[rgba(48,_171,_232,_0.2)]/20 shadow-[rgba(0,0,0,0)_0px_0px_0px_0px,_rgba(0,0,0,0)_0px_0px_0px_0px,_rgba(0,0,0,0.05)_0px_1px_2px_0px] rounded-lg">
                                     <div className="text-center p-6">
                                         <div className="fill-none ml-auto mr-auto overflow-hidden text-center align-middle w-12 h-12 mb-[16px] text-[rgb(48,_171,_232)]" style={{ "textDecoration": "rgb(48, 171, 232)" }}>
@@ -102,7 +102,7 @@ export default function App() {
                                 <h2 className="font-bold text-center mb-[16px] text-[36px] leading-[40px]">Our Properties</h2>
                                 <p className="text-center text-[rgb(107,_114,_128)] text-[18px] leading-[28px]" style={{ "textDecoration": "rgb(107, 114, 128)" }}>Choose from our Premium and Luxury apartments</p>
                             </div>
-                            <div className="grid gap-[32px]" style={{ "gridTemplateColumns": "repeat(2, minmax(0px, 1fr))" }}>
+                            <div className="grid gap-4 md:gap-8" style={{ "gridTemplateColumns": "repeat(2, minmax(0px, 1fr))" }}>
                                 <div className="border overflow-hidden bg-white border-gray-200 shadow-[rgba(0,0,0,0)_0px_0px_0px_0px,_rgba(0,0,0,0)_0px_0px_0px_0px,_rgba(0,0,0,0.05)_0px_1px_2px_0px] rounded-lg">
                                     <div className="overflow-hidden relative h-80">
                                         <img alt="Luxury apartments with mountain views" src="https://storage.googleapis.com/download/storage/v1/b/prd-shared-services.firebasestorage.app/o/h2m-assets%2F9ed7d824b867c563836fa0e11722551307a341e2.jpg?generation=1770502588609302&amp;alt=media" className="block size-full max-w-full object-cover overflow-clip align-middle" />
@@ -146,7 +146,7 @@ export default function App() {
                     </section>
                     <footer className="bg-[rgb(29,_32,_37)] text-neutral-50" style={{ "textDecoration": "rgb(250, 250, 250)" }}>
                         <div className="ml-auto mr-auto w-full pt-12 pr-4 pb-12 pl-4">
-                            <div className="grid gap-[32px]" style={{ "gridTemplateColumns": "repeat(3, minmax(0px, 1fr))" }}>
+                            <div className="grid gap-4 md:gap-8" style={{ "gridTemplateColumns": "repeat(3, minmax(0px, 1fr))" }}>
                                 <div>
                                     <h3 className="font-bold mb-[16px] text-[rgb(48,_171,_232)] text-[20px] leading-[28px]" style={{ "textDecoration": "rgb(48, 171, 232)" }}>Innsbruck City Apartments</h3>
                                     <p className="mb-[16px] text-[rgb(107,_114,_128)] text-[14px] leading-[20px]" style={{ "textDecoration": "rgb(107, 114, 128)" }}>We believe in providing personalized service. By requesting information, we can ensure you get the perfect apartment for your needs and answer any questions you may have.</p>

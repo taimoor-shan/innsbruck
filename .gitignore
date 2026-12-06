@@ -1,8 +1,11 @@
+
 /node_modules
 /dist
 /vendor
+/wp-config.php
 /.fleet
 /.idea
 /.nova
 /.vscode
 /.zed
+

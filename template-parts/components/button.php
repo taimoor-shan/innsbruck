@@ -10,6 +10,7 @@
  *  - class: (string) Additional classes.
  *  - type: (string) Button type attribute (e.g. 'submit', 'button'). Default 'button'.
  *  - attr: (string) Additional attributes (e.g. 'onclick="..."').
+ *  - aria_label: (string) Accessible label for the button (used for screen readers). Only applied to <button> tags.
  *  - icon: (string) SVG or HTML string for the icon. Raw markup, not escaped.
  *  - icon_position: (string) 'left' or 'right'. Default 'left'.
  *  - icon_class: (string) Additional classes for the icon wrapper span.
@@ -21,15 +22,16 @@ $style = $args['style'] ?? 'primary';
 $class = $args['class'] ?? '';
 $type = $args['type'] ?? 'button';
 $attr = $args['attr'] ?? '';
+$aria_label = $args['aria_label'] ?? '';
 $icon = $args['icon'] ?? '';
 $icon_position = $args['icon_position'] ?? 'left';
 $icon_class = $args['icon_class'] ?? '';
 
 // Base Classes
-$base_classes = 'inline-flex items-center justify-center gap-2 font-semibold no-underline transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none rounded-md appearance-none cursor-pointer';
+$base_classes = 'inline-flex items-center justify-center gap-2 font-semibold no-underline transition-colors hover:shadow-sm focus:outline-none focus:ring-1 focus:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none rounded-sm appearance-none cursor-pointer';
 
 // Size Classes (default is 'h-10 px-8 py-2')
-$size_classes = 'py-1 px-6 py-3 text-[18px] leading-[18px]';
+$size_classes = 'py-1 px-5 md:px-6 py-3 text-[16px] leading-[18px]';
 
 // Variant Styles
 $styles = [
@@ -45,7 +47,7 @@ $styles = [
 
 // Specific overrides for small buttons (like in cards)
 if (strpos($class, 'text-xs') !== false || strpos($class, 'text-sm') !== false) {
-    $size_classes = 'h-9 px-3 text-[14px] leading-[20px]';
+    $size_classes = 'h-9 px-3 md:px-4 text-[14px] leading-[20px]';
 }
 
 $classes = $base_classes . ' ' . $size_classes . ' ' . ($styles[$style] ?? $styles['primary']) . ' ' . $class;
@@ -70,5 +72,5 @@ if ($icon && $icon_position === 'left') {
 if ($href) {
     echo '<a href="' . esc_url($href) . '" class="' . esc_attr($classes) . '" ' . $attr . '>' . $content . '</a>';
 } else {
-    echo '<button type="' . esc_attr($type) . '" class="' . esc_attr($classes) . '" ' . $attr . '>' . $content . '</button>';
+    echo '<button type="' . esc_attr($type) . '" class="' . esc_attr($classes) . '" ' . $attr . ($aria_label ? ' aria-label="' . esc_attr($aria_label) . '"' : '') . '>' . $content . '</button>';
 }

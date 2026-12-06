@@ -82,6 +82,28 @@ class TailPress_ACF
                 //     ),
                 // ),
 
+                // Tab: Property Types
+                array(
+                    'key' => 'field_tab_property_types',
+                    'label' => 'Property Types Section',
+                    'type' => 'tab',
+                ),
+                array(
+                    'key' => 'field_property_types_title',
+                    'label' => 'Section Title',
+                    'name' => 'property_types_title',
+                    'type' => 'text',
+                    'default_value' => 'Our Property Types',
+                ),
+                array(
+                    'key' => 'field_property_types_subtitle',
+                    'label' => 'Section Subtitle',
+                    'name' => 'property_types_subtitle',
+                    'type' => 'textarea',
+                    'default_value' => 'Choose from our selection of premium accommodations',
+                    'rows' => 2,
+                ),
+
                 // Tab: Trust
                 array(
                     'key' => 'field_tab_trust',
@@ -94,7 +116,7 @@ class TailPress_ACF
                     'label' => 'Section Title',
                     'name' => 'projects_trust_title',
                     'type' => 'text',
-                    'default_value' => 'Why Invest With Us',
+                    'default_value' => 'Everything You Need in Innsbruck',
                 ),
                 array(
                     'key' => 'field_projects_trust_subtitle',
@@ -102,7 +124,7 @@ class TailPress_ACF
                     'name' => 'projects_trust_subtitle',
                     'type' => 'textarea',
                     'rows' => 4,
-                    'default_value' => 'Discover our Luxury and Premium apartments',
+                    'default_value' => 'Choose from our selection of premium accommodations.',
                 ),
 
                 array(
@@ -170,7 +192,7 @@ class TailPress_ACF
                     'label' => 'CTA Title',
                     'name' => 'cta_title',
                     'type' => 'text',
-                    'default_value' => 'Request your luxury or premium apartment in the center of Budapest',
+                    'default_value' => 'Request your luxury or premium apartment in the center of Innsbruck',
                 ),
                 array(
                     'key' => 'field_cta_subtitle',
@@ -284,7 +306,7 @@ class TailPress_ACF
         ));
 
         // 3. Property Data Fields
-        acf_add_local_field_group(array(
+       acf_add_local_field_group(array(
             'key' => 'group_accommodation_details',
             'title' => 'Property Details',
             'fields' => array(
@@ -347,10 +369,20 @@ class TailPress_ACF
                     ),
                 ),
                 array(
+                    'key' => 'field_living-area',
+                    'label' => 'Livingroom',
+                    'name' => 'livingroom',
+                    'type' => 'text',
+                    'default_value' => 1,
+                    'wrapper' => array(
+                        'width' => '50',
+                    ),
+                ),
+                array(
                     'key' => 'field_bathrooms',
                     'label' => 'Bathrooms',
                     'name' => 'bathrooms',
-                    'type' => 'number',
+                    'type' => 'text',
                     'default_value' => 1,
                     'wrapper' => array(
                         'width' => '50',
@@ -362,6 +394,39 @@ class TailPress_ACF
                     'name' => 'document',
                     'type' => 'file',
                     'return_format' => 'url',
+                    'wrapper' => array(
+                        'width' => '50',
+                    ),
+                ),
+                array(
+                    'key' => 'field_layout_image',
+                    'label' => 'Layout Image',
+                    'name' => 'layout_image',
+                    'type' => 'image',
+                    'return_format' => 'url',
+                    'preview_size' => 'medium',
+                    'instructions' => 'Upload a floor plan or layout image for this property.',
+                    'mime_types' => 'jpg,jpeg,png,webp',
+                    'wrapper' => array(
+                        'width' => '50',
+                    ),
+                ),
+                array(
+                    'key' => 'field_balcony',
+                    'label' => 'Balcony',
+                    'name' => 'balcony',
+                    'type' => 'true_false',
+                    'ui' => 1,
+                    'wrapper' => array(
+                        'width' => '50',
+                    ),
+                ),
+                array(
+                    'key' => 'field_jacuzzi',
+                    'label' => 'Jacuzzi',
+                    'name' => 'jacuzzi',
+                    'type' => 'true_false',
+                    'ui' => 1,
                     'wrapper' => array(
                         'width' => '50',
                     ),
@@ -398,7 +463,7 @@ class TailPress_ACF
                     ),
                 ),
             ),
-        ));
+        )); 
 
         // 4. Projects Page Fields
         acf_add_local_field_group(array(
@@ -481,7 +546,59 @@ class TailPress_ACF
             ),
         ));
 
-        // 5. Project Post Fields
+        // 5. Blog Page Settings
+        acf_add_local_field_group(array(
+            'key' => 'group_blog_page',
+            'title' => 'Blog Page Settings',
+            'fields' => array(
+                array(
+                    'key' => 'field_blog_featured_article',
+                    'label' => 'Featured Article',
+                    'name' => 'blog_featured_article',
+                    'type' => 'post_object',
+                    'post_type' => array('post'),
+                    'allow_null' => 1,
+                    'return_format' => 'id',
+                    'instructions' => 'Select a post to feature in the hero slot. Leave empty to auto-select the most recent post.',
+                ),
+                array(
+                    'key' => 'field_blog_show_featured',
+                    'label' => 'Show Featured Section',
+                    'name' => 'blog_show_featured',
+                    'type' => 'true_false',
+                    'ui' => 1,
+                    'default_value' => 1,
+                    'instructions' => 'Toggle the featured article section on/off.',
+                ),
+                array(
+                    'key' => 'field_blog_page_title',
+                    'label' => 'Page Title Override',
+                    'name' => 'blog_page_title',
+                    'type' => 'text',
+                    'default_value' => '',
+                    'instructions' => 'Overrides the Customizer hero title for this page only.',
+                ),
+                array(
+                    'key' => 'field_blog_page_subtitle',
+                    'label' => 'Page Subtitle Override',
+                    'name' => 'blog_page_subtitle',
+                    'type' => 'textarea',
+                    'default_value' => '',
+                    'instructions' => 'Overrides the Customizer hero subtitle for this page only.',
+                ),
+            ),
+            'location' => array(
+                array(
+                    array(
+                        'param' => 'page_type',
+                        'operator' => '==',
+                        'value' => 'posts_page',
+                    ),
+                ),
+            ),
+        ));
+
+        // 6. Project Post Fields
         acf_add_local_field_group(array(
             'key' => 'group_project_details',
             'title' => 'Project Details',

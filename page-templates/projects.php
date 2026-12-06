@@ -28,7 +28,7 @@ get_template_part('template-parts/components/hero', null, [
     'image' => $featured_image,
     'title' => $hero_title,
     'subtitle' => $hero_subtitle,
-    'height' => 'h-[60vh]', // Slightly shorter than home
+    'height' => 'h-[500px]', // Slightly shorter than home
     'width' => 'max-w-5xl',
 ]);
 ?>

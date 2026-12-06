@@ -1,7 +1,3 @@
-@utility container {
-    max-width: var(--wp--style--global--wide-size);
-}
-
 @utility alignfull {
     width: 100vw;
     margin: 0 calc(50% - 50vw) !important;
@@ -36,4 +32,11 @@
 
 @utility aligncenter {
     margin: 0.5rem auto !important;
+}
+
+@media (max-width:768px) {
+    .py-20{
+        padding-block: 40px;
+    }
+    
 }

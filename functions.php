@@ -14,7 +14,6 @@ function tailpress(): TailPress\Framework\Theme
                     fn($compiler) => $compiler
                         ->registerAsset('resources/css/app.css')
                         ->registerAsset('resources/js/app.js')
-                        ->editorStyleFile('resources/css/editor-style.css')
                 )
                 ->enqueueAssets()
         )
@@ -43,7 +42,31 @@ require_once get_template_directory() . '/inc/class-tailpress-acf.php';
 // Load Customizer Settings
 require_once get_template_directory() . '/inc/customizer.php';
 
+// Load Blog Helpers
+require_once get_template_directory() . '/inc/blog-helpers.php';
+
 tailpress();
+
+/**
+ * Register the local compiled Tailwind stylesheet as the editor style.
+ *
+ * This allows WordPress to read the stylesheet directly from the disk
+ * instead of making unreliable HTTP loopback requests.
+ */
+function tailpress_setup_editor_styles(): void
+{
+    add_theme_support('editor-styles');
+    
+    $editorStyle = 'dist/assets/editor-style.css';
+    $filePath = get_theme_file_path($editorStyle);
+    
+    if (file_exists($filePath)) {
+        $editorStyle .= '?v=' . filemtime($filePath);
+    }
+    
+    add_editor_style($editorStyle);
+}
+add_action('after_setup_theme', 'tailpress_setup_editor_styles');
 
 /**
  * Register Property Custom Post Type.
@@ -134,6 +157,11 @@ function register_accommodation_cpt()
         'show_in_nav_menus' => true,
         'show_tagcloud' => true,
         'show_in_rest' => true,
+        'rewrite' => array(
+            'slug' => 'property_type',
+            'hierarchical' => true,
+            'with_front' => false,
+        ),
     );
     register_taxonomy('property_type', array('accommodation'), $type_args);
 
@@ -241,7 +269,7 @@ function register_project_cpt()
     );
     register_taxonomy('project_stage', array('project'), $stage_args);
 }
-add_action('init', 'register_project_cpt', 0);
+// add_action('init', 'register_project_cpt', 0);
 
 
 // Allow SVG upload
@@ -292,7 +320,7 @@ function tailpress_nav_menu_add_link_class($atts, $item, $args, $depth)
 {
     if (isset($args->theme_location) && 'primary' === $args->theme_location) {
         if (isset($args->menu_type) && 'footer' === $args->menu_type) {
-            $atts['class'] = 'text-left text-[14px] leading-[20px]';
+            $atts['class'] = 'text-left text-[16px] leading-[20px]';
         } elseif (isset($args->menu_type) && 'mobile' === $args->menu_type) {
             $atts['class'] = 'block w-full text-left text-neutral-50 font-medium text-[16px] py-2';
         } else {
@@ -301,7 +329,7 @@ function tailpress_nav_menu_add_link_class($atts, $item, $args, $depth)
             $is_active = in_array('current-menu-item', $item->classes) || in_array('current-menu-ancestor', $item->classes);
             $text_color = $is_active ? 'text-primary' : 'text-neutral-50';
 
-            $atts['class'] = "block font-medium {$text_color} text-[14px] leading-[20px]";
+            $atts['class'] = "block font-medium {$text_color} text-[16px] leading-[20px]";
         }
     }
     return $atts;
@@ -373,7 +401,7 @@ add_action('wp_ajax_nopriv_filter_properties', 'tailpress_ajax_filter_properties
 add_post_type_support('page', 'excerpt');
 
 /**
- * Enqueue Leaflet.js + Fancybox on single property pages.
+ * Enqueue scripts & styles on single property pages.
  */
 function tailpress_enqueue_single_property_assets()
 {
@@ -381,18 +409,36 @@ function tailpress_enqueue_single_property_assets()
         return;
     }
 
-    // Leaflet CSS + JS
-    wp_enqueue_style(
-        'leaflet',
-        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-        [],
-        '1.9.4'
-    );
+    /*
+     * [BACKUP] Leaflet CSS + JS — replaced by Google Maps. Keep as reference.
+     *
+     * wp_enqueue_style(
+     *     'leaflet',
+     *     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+     *     [],
+     *     '1.9.4'
+     * );
+     * wp_enqueue_script(
+     *     'leaflet',
+     *     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+     *     [],
+     *     '1.9.4',
+     *     true
+     * );
+     */
+
+    // Google Maps JavaScript API
+    $gmaps_src = add_query_arg(array(
+        'key'       => get_option('google_maps_api_key', ''),
+        'libraries' => 'places',
+        'callback'  => 'initPropertyMap',
+    ), 'https://maps.googleapis.com/maps/api/js');
+
     wp_enqueue_script(
-        'leaflet',
-        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+        'google-maps',
+        $gmaps_src,
         [],
-        '1.9.4',
+        null,
         true
     );
 
@@ -415,6 +461,33 @@ add_action('wp_enqueue_scripts', 'tailpress_enqueue_single_property_assets');
 
 // Remove autop from contact form 7
 add_filter('wpcf7_autop_or_not', '__return_false');
+
+/**
+ * Redirect sold property detail pages to 404.
+ * Prevents direct access to single accommodation pages
+ * when the property has the "sold" property_status term.
+ */
+function tailpress_disable_sold_property_permalink(): void
+{
+    if (!is_singular('accommodation')) {
+        return;
+    }
+
+    $status_terms = get_the_terms(get_the_ID(), 'property_status');
+
+    if (!empty($status_terms) && !is_wp_error($status_terms)) {
+        foreach ($status_terms as $term) {
+            if (in_array($term->slug, ['sold', 'booked'], true)) {
+                global $wp_query;
+                $wp_query->set_404();
+                status_header(404);
+                nocache_headers();
+                return;
+            }
+        }
+    }
+}
+// add_action('template_redirect', 'tailpress_disable_sold_property_permalink');
 
 /**
  * Custom order to show 'sold' properties last.
@@ -443,3 +516,60 @@ add_filter('posts_orderby', function ($orderby, $query) {
     }
     return $orderby;
 }, 10, 2);
+
+/**
+ * Ensure alt text is present on all WordPress attachment images for SEO.
+ *
+ * Covers the_post_thumbnail(), get_the_post_thumbnail(), wp_get_attachment_image(),
+ * and any other function that uses wp_get_attachment_image() internally.
+ */
+function tailpress_ensure_image_alt_text($attr, $attachment, $size)
+{
+    // Fill in missing alt text from the media library meta, falling back to attachment title
+    if (empty($attr['alt']) && is_object($attachment)) {
+        $alt = get_post_meta($attachment->ID, '_wp_attachment_image_alt', true);
+        if (empty($alt)) {
+            $alt = get_the_title($attachment->ID) ?: '';
+        }
+        $attr['alt'] = $alt;
+    }
+
+    return $attr;
+}
+add_filter('wp_get_attachment_image_attributes', 'tailpress_ensure_image_alt_text', 99, 3);
+// CONTACT FORM 7 DATE VALIDATION 
+add_filter('wpcf7_validate_date*', 'validate_cf7_checkin_date', 20, 2);
+
+function validate_cf7_checkin_date($result, $tag) {
+
+    if ($tag->name !== 'check-in') {
+        return $result;
+    }
+
+    $value = isset($_POST['check-in']) ? sanitize_text_field($_POST['check-in']) : '';
+
+    if (empty($value)) {
+        return $result;
+    }
+
+    $selected = DateTime::createFromFormat('Y-m-d', $value);
+    $today = new DateTime('today');
+
+    if (!$selected || $selected < $today) {
+        $result->invalidate(
+            $tag,
+            'Please select today or a future check-in date.'
+        );
+    }
+
+    return $result;
+}
+
+add_filter('wpcf7_validate_number*', function($result, $tag) {
+
+    if ($tag->name === 'guests') {
+        $result->invalidate($tag, 'Validation is working.');
+    }
+
+    return $result;
+}, 20, 2);
