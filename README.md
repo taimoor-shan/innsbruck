@@ -84,7 +84,7 @@ In GitHub, Settings > Environments, create `production` and `staging` and add:
 | `SFTP_PRIVATE_KEY` | secret | Private key whose public key IONOS accepts (preferred) |
 | `SFTP_PASSWORD` | secret | Only if IONOS doesn't accept a key for this account |
 | `CF_API_TOKEN` | secret | Cloudflare token with Zone > Cache Purge for this zone |
-| `REMOTE_WP_CONTENT` | variable | `wp-content` path as this SFTP account sees it: `/wp-content` if the account's root folder is the WordPress folder, `/clickandbuilds/InnsbruckCityApartments/wp-content` if it's the whole webspace |
+| `REMOTE_WP_CONTENT` | secret or variable | Full `wp-content` path as this SFTP account sees it. On IONOS that's the Absolute path on the SFTP user's page, cut after `wp-content`: `/kunden/homepages/NN/dNNNNNNNNN/htdocs/clickandbuilds/InnsbruckCityApartments/wp-content`. The Relative path shown there (`/clickandbuilds/...`) doesn't resolve over SFTP. This repo is public and so are its run logs: saved as a secret, the path shows as `***` there |
 | `SITE_URL` | variable | e.g. `https://innsbruck-cityapartments.com` |
 | `CF_ZONE_ID` | variable | Zone ID from the Cloudflare dashboard |
 | `SFTP_KNOWN_HOSTS` | variable | The server's host key line; the first run prints it |
