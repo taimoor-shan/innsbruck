@@ -17,6 +17,21 @@ $bathrooms = get_field('bathrooms', $post_id);
 $balcony = get_field('balcony', $post_id);
 $jacuzzi = get_field('jacuzzi', $post_id);
 $floor_plan = get_field('floor_plan', $post_id);
+// Energy certificate indicators (Austrian EAVG): shown only when the owner has supplied values.
+$energy_hwb = get_post_meta($post_id, 'energy_hwb', true);
+$energy_fgee = get_post_meta($post_id, 'energy_fgee', true);
+
+// Resolve the floor plan to a real image URL (the field may hold an ID, an array or a URL).
+$floor_plan_url = '';
+if ($floor_plan) {
+    if (is_array($floor_plan)) {
+        $floor_plan_url = $floor_plan['url'] ?? '';
+    } elseif (is_numeric($floor_plan)) {
+        $floor_plan_url = wp_get_attachment_url((int) $floor_plan) ?: '';
+    } elseif (filter_var($floor_plan, FILTER_VALIDATE_URL)) {
+        $floor_plan_url = $floor_plan;
+    }
+}
 
 // Get Terms for Badge
 $type = get_the_terms($post_id, 'property_type');
@@ -47,8 +62,14 @@ $carousel_id = 'carousel-' . $post_id;
 ?>
 
 <div class="rounded-lg border bg-white text-dark shadow-sm overflow-hidden transition-all h-full flex flex-col" itemscope itemtype="https://schema.org/Apartment">
-    <?php if ($size): ?><meta itemprop="floorSize" content="<?php echo esc_attr($size); ?> SQM"><?php endif; ?>
-    <?php if ($bedrooms): ?><meta itemprop="numberOfRooms" content="<?php echo esc_attr($bedrooms); ?>"><?php endif; ?>
+    <link itemprop="url" href="<?php echo esc_url(get_permalink($post_id)); ?>">
+    <?php if ($size): ?>
+    <div itemprop="floorSize" itemscope itemtype="https://schema.org/QuantitativeValue" hidden>
+        <meta itemprop="value" content="<?php echo esc_attr($size); ?>">
+        <meta itemprop="unitCode" content="MTK">
+    </div>
+    <?php endif; ?>
+    <?php if ($bedrooms && is_numeric($bedrooms)): ?><meta itemprop="numberOfBedrooms" content="<?php echo esc_attr($bedrooms); ?>"><?php endif; ?>
     <?php if ($image_url = get_the_post_thumbnail_url($post_id, 'large')): ?>
     <meta itemprop="image" content="<?php echo esc_url($image_url); ?>">
     <?php endif; ?>
@@ -78,10 +99,11 @@ $carousel_id = 'carousel-' . $post_id;
             <div id="<?php echo esc_attr($carousel_id); ?>"
                 class="swiper card-swiper js-card-swiper rounded-t-lg overflow-hidden">
                 <div class="swiper-wrapper">
-                    <?php foreach ($gallery as $image_url): ?>
+                    <?php foreach ($gallery as $i => $image_url): ?>
                         <div class="swiper-slide">
                             <div class="oi-aspect sixteen-nine">
-                                <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr($title); ?>"
+                                <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr($title . ' – photo ' . ($i + 1)); ?>"
+                                    <?php echo $i > 0 ? 'loading="lazy"' : ''; ?>
                                     class="oi-aspect-img<?php echo $is_sold ? ' grayscale' : ''; ?>">
                             </div>
                         </div>
@@ -121,14 +143,17 @@ $carousel_id = 'carousel-' . $post_id;
             <h3 class="text-lg md:text-xl lg:text-2xl font-bold mb-0" itemprop="name">
                 <?php echo esc_html($title); ?>
             </h3>
-            <span class="text-primary text-lg md:text-xl font-bold" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-                <?php if ($is_sold): ?>
-                    <span class="text-sm md:text-base font-medium">Sold</span>
-                <?php elseif ($price): ?>
-                    <span itemprop="price" content="<?php echo esc_attr($price); ?>">€<?php echo number_format((float) $price, 0, ',', '.'); ?></span>
+            <?php if ($is_sold): ?>
+                <span class="text-primary text-lg md:text-xl font-bold">
+                    <span class="text-sm md:text-base font-medium">No longer available</span>
+                </span>
+            <?php elseif ($price): ?>
+                <span class="text-primary text-lg md:text-xl font-bold" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                    <span class="text-sm md:text-base font-medium">From </span><span itemprop="price" content="<?php echo esc_attr($price); ?>">€<?php echo number_format((float) $price, 0, '.', ','); ?></span><span class="text-sm md:text-base font-medium"> / month</span>
                     <meta itemprop="priceCurrency" content="EUR">
-                <?php endif; ?>
-            </span>
+                </span>
+                <span class="block w-full text-xs text-gray">Utilities included, fully furnished</span>
+            <?php endif; ?>
         </div>
 
 
@@ -174,13 +199,27 @@ $carousel_id = 'carousel-' . $post_id;
                     <span class="font-semibold">✓</span>
                 </div>
             <?php endif; ?>
+
+            <?php if ($energy_hwb !== '' && $energy_hwb !== false): ?>
+                <div class="flex justify-between border-b border-gray/10 pb-1">
+                    <span class="text-gray">Heating demand (HWB):</span>
+                    <span class="font-semibold"><?php echo esc_html($energy_hwb); ?> kWh/m²a</span>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($energy_fgee !== '' && $energy_fgee !== false): ?>
+                <div class="flex justify-between border-b border-gray/10 pb-1">
+                    <span class="text-gray">Energy efficiency (fGEE):</span>
+                    <span class="font-semibold"><?php echo esc_html($energy_fgee); ?></span>
+                </div>
+            <?php endif; ?>
         </div>
 
         <!-- Buttons -->
         <div class="flex gap-2 md:gap-3 mt-auto">
             <?php get_template_part('template-parts/components/button', null, [
-                'href' => home_url('/contact'),
-                'text' => 'Enquire Now',
+                'href' => home_url('/contact-us/'),
+                'text' => 'Enquire now',
                 'class' => 'flex-1 text-xs md:text-sm',
                 'style' => 'dark-solid'
             ]); ?>
@@ -198,7 +237,7 @@ $carousel_id = 'carousel-' . $post_id;
 </div>
 
 <!-- Layout Modal -->
-<?php if ($floor_plan): ?>
+<?php if ($floor_plan_url): ?>
     <div id="modal-<?php echo $post_id; ?>" class="fixed inset-0 z-[200] hidden" role="dialog" aria-modal="true">
         <div class="fixed inset-0 bg-dark/80 backdrop-blur-sm transition-opacity"
             onclick="window.closeModal('modal-<?php echo $post_id; ?>')"></div>
@@ -218,8 +257,8 @@ $carousel_id = 'carousel-' . $post_id;
                     <h3 class="text-xl font-bold mb-4">
                         <?php echo esc_html($title); ?> - Layout
                     </h3>
-                    <img src="<?php echo esc_url($floor_plan); ?>" alt="<?php echo esc_attr(sprintf(__('Floor Plan for %s', 'tailpress'), $title)); ?>"
-                        class="w-full h-auto rounded-md border border-gray/20">
+                    <img src="<?php echo esc_url($floor_plan_url); ?>" alt="<?php echo esc_attr(sprintf(__('Floor Plan for %s', 'tailpress'), $title)); ?>"
+                        loading="lazy" class="w-full h-auto rounded-md border border-gray/20">
                 </div>
             </div>
         </div>

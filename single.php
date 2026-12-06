@@ -2,6 +2,7 @@
 
 /**
  * Single post template — luxury hospitality layout.
+ * Structured data (Article, BreadcrumbList) is output by Yoast SEO as JSON-LD.
  *
  * @package TailPress
  */
@@ -21,80 +22,48 @@ $cta_data = tailpress_blog_cta_data();
             $primary_category = !empty($categories) ? $categories[0] : null;
             ?>
             <!-- Post Hero with Featured Image -->
-			<div class="relative h-[30vh] sm:h-[50vh] min-h-[300px] max-h-[600px] overflow-hidden mt-4"
-				 itemprop="image" itemscope itemtype="https://schema.org/ImageObject">
+			<div class="relative h-[30vh] sm:h-[50vh] min-h-[300px] max-h-[600px] overflow-hidden mt-4">
 				<?php if (has_post_thumbnail()): ?>
 				<?php the_post_thumbnail('full', [
 			'class' => 'absolute inset-0 w-full h-full object-cover',
-			'itemprop' => 'url',
+			'fetchpriority' => 'high',
 		]); ?>
 				<?php else: ?>
 				<div class="absolute inset-0 bg-dark"></div>
 				<?php endif; ?>
 			</div>
             <div class="container max-w-4xl">
-                <nav class="breadcrumb-nav mt-8 mb-4 text-sm !text-primary"
-                    typeof="BreadcrumbList" vocab="https://schema.org/" aria-label="<?php _e('Breadcrumb', 'tailpress'); ?>">
-                    <span property="itemListElement" typeof="ListItem">
-                        <a property="item" typeof="WebPage"
-                            href="<?php echo esc_url(home_url('/')); ?>">
-                            <span property="name"><?php _e('Home', 'tailpress'); ?></span>
-                        </a>
-                        <meta property="position" content="1">
-                    </span>
+                <nav class="breadcrumb-nav mt-8 mb-4 text-sm !text-primary" aria-label="<?php _e('Breadcrumb', 'tailpress'); ?>">
+                    <a href="<?php echo esc_url(home_url('/')); ?>"><?php _e('Home', 'tailpress'); ?></a>
                     <span class="mx-2">/</span>
                     <?php if ($posts_page_id): ?>
-                        <span property="itemListElement" typeof="ListItem">
-                            <a property="item" typeof="WebPage"
-                                href="<?php echo esc_url(get_permalink($posts_page_id)); ?>">
-                                <span property="name"><?php _e('Blog', 'tailpress'); ?></span>
-                            </a>
-                            <meta property="position" content="2">
-                        </span>
+                        <a href="<?php echo esc_url(get_permalink($posts_page_id)); ?>"><?php _e('Blog', 'tailpress'); ?></a>
                         <span class="mx-2">/</span>
                     <?php endif; ?>
                     <?php if ($primary_category): ?>
-                        <span property="itemListElement" typeof="ListItem">
-                            <a property="item" typeof="WebPage"
-                                href="<?php echo esc_url(get_category_link($primary_category)); ?>">
-                                <span property="name"><?php echo esc_html($primary_category->name); ?></span>
-                            </a>
-                            <meta property="position" content="<?php echo $posts_page_id ? '3' : '2'; ?>">
-                        </span>
-                        <!-- <span class="mx-2">/</span> -->
+                        <a href="<?php echo esc_url(get_category_link($primary_category)); ?>"><?php echo esc_html($primary_category->name); ?></a>
                     <?php endif; ?>
-                    <!-- <span property="itemListElement" typeof="ListItem">
-                        <span property="name" class="text-dark"><?php the_title(); ?></span>
-                        <meta property="position" content="<?php echo $primary_category ? ($posts_page_id ? '4' : '3') : ($posts_page_id ? '3' : '2'); ?>">
-                    </span> -->
                 </nav>
-                <?php if (($primary_category) && (false)): ?>
-                    <a href="<?php echo esc_url(get_category_link($primary_category)); ?>"
-                        class="category-badge-dark mb-3">
-                        <?php echo esc_html($primary_category->name); ?>
-                    </a>
-                <?php endif; ?>
-                <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold  mt-3 leading-tight" itemprop="headline">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold  mt-3 leading-tight">
                     <?php the_title(); ?>
                 </h1>
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3 mt-4 text-sm text-dark/88">
-                    <time datetime="<?php echo esc_attr(get_the_date('c')); ?>"
-                        itemprop="datePublished">
+                    <time datetime="<?php echo esc_attr(get_the_date('c')); ?>">
                         <?php echo esc_html(get_the_date()); ?>
                     </time>
                     <span class="meta-dot bg-white/40"></span>
                     <span class="flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                             fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
                         </svg>
                         <?php echo esc_html($reading_time); ?> <?php _e('min read', 'tailpress'); ?>
                     </span>
                     <span class="meta-dot bg-white/40"></span>
-                    <span itemprop="author" itemscope itemtype="https://schema.org/Person">
-                        <?php printf(__('by %s', 'tailpress'), '<span itemprop="name">' . esc_html(get_the_author()) . '</span>'); ?>
+                    <span>
+                        <?php printf(__('by %s', 'tailpress'), esc_html(get_the_author())); ?>
                     </span>
                 </div>
                 <!-- Post Content -->
@@ -154,21 +123,5 @@ $cta_data = tailpress_blog_cta_data();
     </div>
 </div>
 
-
-<!-- Comments -->
-<?php if (false): ?>
-
-    <div class="container mx-auto px-4">
-        <?php if (have_posts()): rewind_posts();
-            while (have_posts()): the_post(); ?>
-                <?php if (comments_open() || get_comments_number()): ?>
-                    <div class="max-w-3xl mx-auto py-12">
-                        <?php comments_template(); ?>
-                    </div>
-                <?php endif; ?>
-        <?php endwhile;
-        endif; ?>
-    </div>
-<?php endif; ?>
 <?php
 get_footer();

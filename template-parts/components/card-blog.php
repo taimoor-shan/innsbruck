@@ -3,6 +3,7 @@
  * Component: Blog Post Card
  *
  * Reusable card for displaying a blog post in archive grids.
+ * No microdata here: Yoast SEO outputs the page's structured data as JSON-LD.
  *
  * @package TailPress
  * @param array $args {
@@ -43,8 +44,7 @@ $primary_category = !empty($categories) ? $categories[0] : null;
 ?>
 
 <article id="post-<?php echo esc_attr($post_id); ?>"
-         class="blog-card rounded-lg border border-gray/10 bg-white shadow-sm overflow-hidden hover:shadow-xl transition-all group h-full flex flex-col cursor-pointer"
-         itemscope itemtype="https://schema.org/Article">
+         class="blog-card rounded-lg border border-gray/10 bg-white shadow-sm overflow-hidden hover:shadow-xl transition-all group h-full flex flex-col cursor-pointer">
 
     <?php if ($show_image && has_post_thumbnail($post_id)): ?>
         <a href="<?php echo esc_url(get_permalink($post_id)); ?>"
@@ -52,7 +52,7 @@ $primary_category = !empty($categories) ? $categories[0] : null;
            aria-hidden="true" tabindex="-1">
             <?php echo get_the_post_thumbnail($post_id, 'large', [
                 'class' => 'w-full h-full object-cover',
-                'itemprop' => 'image',
+                'loading' => 'lazy',
             ]); ?>
         </a>
     <?php endif; ?>
@@ -61,14 +61,13 @@ $primary_category = !empty($categories) ? $categories[0] : null;
         <?php if ($show_category && $primary_category): ?>
             <div class="mb-3">
                 <a href="<?php echo esc_url(get_category_link($primary_category)); ?>"
-                   class="category-badge"
-                   itemprop="articleSection">
+                   class="category-badge">
                     <?php echo esc_html($primary_category->name); ?>
                 </a>
             </div>
         <?php endif; ?>
 
-        <h3 class="text-lg sm:text-xl font-semibold mb-2 leading-snug" itemprop="headline">
+        <h3 class="text-lg sm:text-xl font-semibold mb-2 leading-snug">
             <a href="<?php echo esc_url(get_permalink($post_id)); ?>"
                class="text-dark hover:text-primary transition-colors no-underline">
                 <?php echo esc_html(get_the_title($post_id)); ?>
@@ -76,7 +75,7 @@ $primary_category = !empty($categories) ? $categories[0] : null;
         </h3>
 
         <?php if ($show_excerpt): ?>
-            <p class="text-gray text-sm leading-relaxed mb-4 flex-1" itemprop="description">
+            <p class="text-gray text-sm leading-relaxed mb-4 flex-1">
                 <?php echo esc_html(wp_trim_words(
                     has_excerpt($post_id) ? get_the_excerpt($post_id) : get_the_content(null, false, $post_id),
                     $excerpt_length
@@ -89,7 +88,7 @@ $primary_category = !empty($categories) ? $categories[0] : null;
                 <span class="flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                          fill="none" stroke="currentColor" stroke-width="2"
-                         stroke-linecap="round" stroke-linejoin="round">
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
                     </svg>
@@ -98,8 +97,7 @@ $primary_category = !empty($categories) ? $categories[0] : null;
             <?php endif; ?>
 
             <?php if ($show_date): ?>
-                <time datetime="<?php echo esc_attr(get_the_date('c', $post_id)); ?>"
-                      itemprop="datePublished">
+                <time datetime="<?php echo esc_attr(get_the_date('c', $post_id)); ?>">
                     <?php echo esc_html(get_the_date('', $post_id)); ?>
                 </time>
             <?php endif; ?>

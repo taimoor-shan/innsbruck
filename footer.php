@@ -99,7 +99,31 @@
                 </ul>
             </div>
         </div>
+        <?php
+        // Legal links appear automatically once the owner has published the pages.
+        $legal_links = [];
+        if (function_exists('ica_public_page_url')) {
+            foreach ([
+                'Impressum' => 'impressum',
+                'Privacy Policy' => 'privacy-policy',
+                'Cookie Policy' => 'cookie-policy',
+                'Terms of Use' => 'terms',
+            ] as $label => $slug) {
+                $url = ica_public_page_url($slug);
+                if ($url) {
+                    $legal_links[$label] = $url;
+                }
+            }
+        }
+        ?>
         <div class="border-t text-center mt-12 border-[rgb(107,_114,_128)] pt-8 pr-0 pb-0 pl-0">
+            <?php if ($legal_links): ?>
+                <p class="text-center text-[14px] leading-[20px] mb-4">
+                    <?php $i = 0; foreach ($legal_links as $label => $url): ?>
+                        <?php echo $i++ ? ' &middot; ' : ''; ?><a href="<?php echo esc_url($url); ?>" class="text-inherit no-underline hover:text-primary transition-colors"><?php echo esc_html($label); ?></a>
+                    <?php endforeach; ?>
+                </p>
+            <?php endif; ?>
             <p class="text-center text-[rgb(107,_114,_128)] text-[14px] leading-[20px] mb-0">&copy; <?php echo date('Y'); ?>
                 <?= bloginfo('name') ?>. All rights reserved.</p>
         </div>

@@ -71,8 +71,8 @@ get_template_part('template-parts/components/hero', null, [
                 $demo_benefits = [
                     ['title' => 'City centre location', "desc" => "Heiliggeiststrasse 2 — a few minutes walk from Innsbruck's old town, the Nordkette cable car, and the main train station.", 'icon' => ' <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m8 3 4 8 5-5 5 15H2L8 3z"></path></svg>'],
                     ['title' => 'Fully equipped interiors', 'desc' => 'Quality furnishings, full kitchen, and thoughtful details — comfortable from your first month to your third year.', 'icon' => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>'],
-                    ['title' => 'Work-friendly setup', 'desc' => 'Fast fibre internet and a quiet dedicated workspace — suited for remote workers and long-term professional residents.', 'icon' => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>'],
-                    ['title' => 'Direct, personal service', 'desc' => 'You deal with the owner directly — not a platform, not a call centre. Fast responses, no hidden fees.', 'icon' => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>'],
+                    ['title' => 'Long-term lease', 'desc' => 'Rent long term, privately or for your company. Prices start at €2,500 per month including utilities.', 'icon' => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>'],
+                    ['title' => 'Direct, personal service', 'desc' => 'You deal with the owner directly — not a platform, not a call centre.', 'icon' => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>'],
                 ];
                 foreach ($demo_benefits as $benefit) {
                     get_template_part('template-parts/components/card-benefit', null, array(
@@ -121,15 +121,12 @@ get_template_part('template-parts/components/hero', null, [
         <div class="flex flex-wrap justify-between items-end  gap-6 mb-10">
             <div class="left">
                 <h2 class=" mb-0 text-3xl md:text-[36px] leading-[40px] max-w-sm">
-                    <?php echo get_field('accommodations_title') ?: 'Featured Accomodations'; ?>
+                    <?php echo str_replace('Accomodations', 'Accommodations', get_field('accommodations_title') ?: 'Featured Apartments'); ?>
                 </h2>
-                <!-- <p class="text-gray/90 text-[18px] leading-[28px]">
-                    <?php //echo get_field('accommodations_subtitle') ?: 'Choose from our Premium and Luxury apartments'; ?>
-                </p> -->
             </div>
             <div class="hidden lg:block">
                 <?php get_template_part('template-parts/components/button', null, [
-                    'href' => home_url('/apartments'), // Placeholder for the all-properties page we will build
+                    'href' => home_url('/apartments/'),
                     'text' => 'View All',
                     'style' => 'outline',
                 ]); ?>
@@ -145,7 +142,7 @@ get_template_part('template-parts/components/hero', null, [
         ?>
  <div class="lg:hidden mt-12 mx-auto flex justify-center">
                 <?php get_template_part('template-parts/components/button', null, [
-                    'href' => home_url('/apartments'), // Placeholder for the all-properties page we will build
+                    'href' => home_url('/apartments/'),
                     'text' => 'View All',
                     'style' => 'outline',
                 ]); ?>
@@ -154,9 +151,41 @@ get_template_part('template-parts/components/hero', null, [
     </div>
 </section>
 
+<!-- Guides: internal links to the most important articles -->
+<?php
+$home_guides = [
+    ['url' => '/where-to-stay-in-innsbruck/', 'title' => 'Where to stay or live in Innsbruck', 'desc' => 'The old town, the centre, the station district, Wilten, Saggen and Pradl compared.'],
+    ['url' => '/renting-apartment-innsbruck-long-term/', 'title' => 'Renting in Innsbruck long term', 'desc' => 'Rents, deposits, lease terms and the 2026 rules explained.'],
+    ['url' => '/cost-of-living-innsbruck/', 'title' => 'Cost of living in Innsbruck', 'desc' => 'A realistic monthly budget for living in Innsbruck in 2026.'],
+    ['url' => '/moving-to-innsbruck-checklist/', 'title' => 'Moving to Innsbruck: first-month checklist', 'desc' => 'Address registration, residence paperwork, transport and more.'],
+    ['url' => '/living-near-innsbruck-main-station/', 'title' => 'Living near Innsbruck main station', 'desc' => 'Connections, walking times and everyday life around Heiliggeiststrasse.'],
+    ['url' => '/day-trips-from-innsbruck/', 'title' => 'Day trips from Innsbruck', 'desc' => 'Lakes, glaciers, old towns and Italy, all within easy reach.'],
+];
+?>
+<section class="bg-white py-12 lg:py-20">
+    <div class="ml-auto mr-auto w-full pt-0 pr-4 pb-0 pl-4 container">
+        <div class="flex flex-wrap justify-between items-end gap-6 mb-10">
+            <h2 class="mb-0 text-3xl md:text-[36px] leading-[40px] max-w-xl">Guides to living in Innsbruck</h2>
+            <?php get_template_part('template-parts/components/button', null, [
+                'href' => home_url('/blog/'),
+                'text' => 'All guides',
+                'style' => 'outline',
+            ]); ?>
+        </div>
+        <ul class="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 list-none p-0 m-0">
+            <?php foreach ($home_guides as $guide): ?>
+                <li class="rounded-lg border p-6 h-full">
+                    <h3 class="text-lg md:text-xl font-bold mb-2">
+                        <a href="<?php echo esc_url(home_url($guide['url'])); ?>" class="no-underline hover:text-primary"><?php echo esc_html($guide['title']); ?></a>
+                    </h3>
+                    <p class="text-gray mb-0"><?php echo esc_html($guide['desc']); ?></p>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+</section>
+
 <section class="overflow-hidden relative text-dark pt-20 pr-0 pb-20 pl-0 border-b">
-    <!-- <div class="absolute left-0 top-0 right-0 bottom-0 container"
-        style="background-image: linear-gradient(rgba(29, 32, 37, 0.4), rgba(29, 32, 37, 0.8), rgb(29, 32, 37));"></div> -->
     <div class="ml-auto mr-auto relative text-center w-full pt-0 pr-4 pb-0 pl-4 z-[10] max-w-3xl">
         <h2 class=" text-center pt-0 pr-2 pb-0 pl-2">
             <?php echo get_field('cta_title') ?: 'Request your luxury or premium apartment in the center of Innsbruck'; ?>
@@ -166,8 +195,8 @@ get_template_part('template-parts/components/hero', null, [
         </p>
         <div class="text-center">
             <?php get_template_part('template-parts/components/button', null, [
-                'href' => home_url('/contact'),
-                'text' => 'Request Information',
+                'href' => home_url('/contact-us/'),
+                'text' => 'Enquire now',
                 'class' => 'px-12 py-2 text-[18px]',
                 'style' => 'dark-solid'
             ]); ?>

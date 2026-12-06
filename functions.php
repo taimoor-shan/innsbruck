@@ -558,7 +558,7 @@ function validate_cf7_checkin_date($result, $tag) {
     if (!$selected || $selected < $today) {
         $result->invalidate(
             $tag,
-            'Please select today or a future check-in date.'
+            'Please select today or a future date.'
         );
     }
 
@@ -567,9 +567,6 @@ function validate_cf7_checkin_date($result, $tag) {
 
 add_filter('wpcf7_validate_number*', function($result, $tag) {
 
-    if ($tag->name === 'guests') {
-        $result->invalidate($tag, 'Validation is working.');
-    }
 
     return $result;
 }, 20, 2);

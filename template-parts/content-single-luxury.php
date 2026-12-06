@@ -3,13 +3,14 @@
  * Single post content — luxury layout.
  *
  * Renders post content with tags, author bio, and post navigation.
+ * Structured data (Article, Breadcrumb) is output by Yoast SEO as JSON-LD,
+ * so no microdata is added here to avoid duplicate entities.
  *
  * @package TailPress
  */
 ?>
 
-<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>
-         itemscope itemtype="https://schema.org/Article">
+<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
 
     <div class="entry-content mx-auto mt-10">
         <?php the_content(); ?>
@@ -22,23 +23,6 @@
             </div>
         </div>
     <?php endif; ?>
-
-    <!-- Author Bio -->
-    <!-- <div class="author-bio mx-auto px-4 flex flex-col sm:flex-row gap-4 py-6 my-8">
-        <div class="flex-none">
-            <?php echo get_avatar(get_the_author_meta('ID'), 64, '', esc_attr(sprintf(__('Avatar for %s', 'tailpress'), get_the_author())), [
-                'class' => 'w-16 h-16 rounded-full object-cover',
-            ]); ?>
-        </div>
-        <div>
-            <span class="font-semibold text-dark block mb-1">
-                <?php printf(__('Written by %s', 'tailpress'), get_the_author()); ?>
-            </span>
-            <?php if ($bio = get_the_author_meta('description')): ?>
-                <p class="text-sm text-gray leading-relaxed"><?php echo esc_html($bio); ?></p>
-            <?php endif; ?>
-        </div>
-    </div> -->
 
     <!-- Post Navigation -->
     <div class="mx-auto px-4 flex flex-col sm:flex-row justify-between gap-4 mt-4 mb-12 pt-8 border-t border-gray/10">

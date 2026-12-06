@@ -57,8 +57,8 @@
                         ]);
                         ?>
                         <?php get_template_part('template-parts/components/button', null, [
-                            'href' => home_url('/contact'), // Placeholder for the all-properties page we will build
-                            'text' => 'Inquire Now',
+                            'href' => home_url('/contact-us/'),
+                            'text' => 'Enquire now',
                             'style' => 'primary-solid',
                             'class' => 'ml-[32px] text-sm border-primary text-white uppercase px-4',
                         ]); ?>
@@ -82,8 +82,8 @@
                         ]);
                         ?>
                         <?php get_template_part('template-parts/components/button', null, [
-                            'href' => home_url('/contact'), // Placeholder for the all-properties page we will build
-                            'text' => 'Request Info',
+                            'href' => home_url('/contact-us/'),
+                            'text' => 'Enquire now',
                             'style' => 'white-solid',
                             'class' => 'w-full d-block',
                         ]); ?>
