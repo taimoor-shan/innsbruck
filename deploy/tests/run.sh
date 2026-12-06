@@ -115,9 +115,10 @@ check "uploads untouched" test -f "$SERVER/uploads/2026/11/photo.jpg"
 if DRY_RUN=0 "$FIX/deploy/deploy.sh" "$PKG" > "$WORK/again.log" 2>&1; then pass "second deploy succeeds"; else fail "second deploy succeeds"; cat "$WORK/again.log"; fi
 check "second deploy leaves the same result" diff -r "$P" "$S"
 
-# An SFTP user with its own root folder sees other paths. A REMOTE_WP_CONTENT
-# that isn't the site's wp-content for this account must stop the run before
-# anything is uploaded, and show what the account sees instead.
+# A REMOTE_WP_CONTENT that isn't the site's wp-content as this account sees it
+# (such as the web-root-relative path a hosting panel shows, which IONOS SFTP
+# doesn't resolve) must stop the run before anything is uploaded, and show what
+# the account sees instead.
 WRONG="$WORK/server/clickandbuilds/Site/wp-content"
 before=$(snapshot)
 for mode in 1 0; do
@@ -131,6 +132,7 @@ check "creates nothing at the wrong path" absent "$WORK/server/clickandbuilds"
 check "leaves the server unchanged" test "$before" = "$(snapshot)"
 check "lists what the account sees where it logs in" grep -q '^  wp-content' "$WORK/wrong-1.log"
 check "names the setting to fix" grep -q 'set REMOTE_WP_CONTENT' "$WORK/wrong-1.log"
+check "asks for the full path" grep -q 'full wp-content path' "$WORK/wrong-1.log"
 
 if env -u REMOTE_WP_CONTENT DRY_RUN=1 "$FIX/deploy/deploy.sh" "$PKG" >/dev/null 2>&1; then
     fail "refuses to run without REMOTE_WP_CONTENT"
