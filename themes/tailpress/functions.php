@@ -50,21 +50,28 @@ tailpress();
 /**
  * Register the local compiled Tailwind stylesheet as the editor style.
  *
- * This allows WordPress to read the stylesheet directly from the disk
- * instead of making unreliable HTTP loopback requests.
+ * Vite puts a content hash in the file name, so the current name comes from
+ * the build manifest. Passing a theme-relative path lets WordPress read the
+ * stylesheet directly from the disk instead of making unreliable HTTP
+ * loopback requests.
  */
 function tailpress_setup_editor_styles(): void
 {
-    add_theme_support('editor-styles');
-    
-    $editorStyle = 'dist/assets/editor-style.css';
-    $filePath = get_theme_file_path($editorStyle);
-    
-    if (file_exists($filePath)) {
-        $editorStyle .= '?v=' . filemtime($filePath);
+    $manifestPath = get_theme_file_path('dist/.vite/manifest.json');
+
+    if (! file_exists($manifestPath)) {
+        return;
     }
-    
-    add_editor_style($editorStyle);
+
+    $manifest = json_decode(file_get_contents($manifestPath), true);
+    $file = $manifest['resources/css/editor-style.css']['file'] ?? null;
+
+    if (! $file) {
+        return;
+    }
+
+    add_theme_support('editor-styles');
+    add_editor_style('dist/' . $file);
 }
 add_action('after_setup_theme', 'tailpress_setup_editor_styles');
 

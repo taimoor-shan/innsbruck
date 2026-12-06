@@ -9,6 +9,19 @@
 @source '../../vendor/tailpress/framework/**/**/*.php';
 @source '../../**/*.php';
 
+/* Our own plugins print Tailwind classes too (e.g. ica-compliance forms). */
+@source '../../../../plugins/ica-*/**/*.php';
+
+/* Local AI-tool worktrees hold stale copies of the templates. */
+@source not '../../.kilo';
+
+/*
+  Classes built from PHP strings never appear whole in a template, so the
+  scanner can't find them. List every value here.
+  hero.php: justify-{x} and text-{x} from its 'text' argument.
+*/
+@source inline("{justify,text}-{start,center,end}");
+
 
 @utility container {
   margin-inline: auto;

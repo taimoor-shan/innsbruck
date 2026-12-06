@@ -19,7 +19,7 @@ This is a **WordPress theme** ("delta", domain: `tailpress`) built on the [TailP
 
 `functions.php` bootstraps via `tailpress()` which returns a singleton `TailPress\Framework\Theme` configured with:
 
-- **Asset pipeline:** `ViteCompiler` compiles `resources/css/app.css` and `resources/js/app.js`. Stable output names (`assets/[name].js`) so PHP doesn't need a manifest reader. Editor stylesheet at `resources/css/editor-style.css`.
+- **Asset pipeline:** `ViteCompiler` compiles `resources/css/app.css` and `resources/js/app.js`. Output file names carry a content hash (`assets/[name]-[hash].js`), so a changed file always gets a new URL. PHP finds the current names in `dist/.vite/manifest.json`: the framework's compiler for front-end assets, `tailpress_setup_editor_styles()` in `functions.php` for the editor stylesheet (`resources/css/editor-style.css`).
 - **Menu system:** One nav location (`primary`). Custom `menu_type` arg (`header`, `footer`, `mobile`) controls Tailwind class injection via `nav_menu_css_class` and `nav_menu_link_attributes` filters.
 - **Theme support:** `title-tag`, `custom-logo`, `post-thumbnails`, `align-wide`, `wp-block-styles`, `responsive-embeds`, `html5` (search-form, comment-form, comment-list, gallery, caption).
 
@@ -73,7 +73,7 @@ Page templates in `page-templates/`:
 
 ### CSS structure (Tailwind v4)
 
-`resources/css/app.css` imports: `tailwindcss` (the new v4 `@import` syntax) → `theme.css` → `utilities.css` → `custom.css` (in `utilities` layer). Sources scan all PHP files in the theme and the framework. Base layer defines typography defaults (h1-h6, p, a, ol). `safelist.txt` ensures WP block classes aren't purged.
+`resources/css/app.css` imports: `tailwindcss` (the new v4 `@import` syntax) → `theme.css` → `utilities.css` → `custom.css` (in `utilities` layer). Sources scan all PHP files in the theme, the framework and our `plugins/ica-*`. Classes built from PHP strings (e.g. `justify-<?php echo $text_class ?>` in `hero.php`) can't be found by scanning: list every value with `@source inline()` in `app.css`. Base layer defines typography defaults (h1-h6, p, a, ol). `safelist.txt` is not read by the build.
 
 ### Contact info
 

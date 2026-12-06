@@ -20,10 +20,13 @@ export default defineConfig(({ command }) => {
                     'resources/css/app.css',
                     'resources/css/editor-style.css'
                 ],
+                // A content hash in every file name: when a file changes its
+                // URL changes, so browsers and Cloudflare can't serve a stale
+                // copy. PHP looks the names up in dist/.vite/manifest.json.
                 output: {
-                    entryFileNames: `assets/[name].js`,
-                    chunkFileNames: `assets/[name].js`,
-                    assetFileNames: `assets/[name].[ext]`,
+                    entryFileNames: `assets/[name]-[hash].js`,
+                    chunkFileNames: `assets/[name]-[hash].js`,
+                    assetFileNames: `assets/[name]-[hash][extname]`,
                 },
             },
         },
