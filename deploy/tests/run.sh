@@ -115,9 +115,9 @@ check "uploads untouched" test -f "$SERVER/uploads/2026/11/photo.jpg"
 if DRY_RUN=0 "$FIX/deploy/deploy.sh" "$PKG" > "$WORK/again.log" 2>&1; then pass "second deploy succeeds"; else fail "second deploy succeeds"; cat "$WORK/again.log"; fi
 check "second deploy leaves the same result" diff -r "$P" "$S"
 
-# A REMOTE_WP_CONTENT that isn't the site's wp-content as this account sees it
-# (such as the web-root-relative path a hosting panel shows, which IONOS SFTP
-# doesn't resolve) must stop the run before anything is uploaded, and show what
+# A REMOTE_WP_CONTENT that isn't a wp-content folder as this account sees it
+# (such as a path a hosting panel shows, which the SFTP server reads
+# differently) must stop the run before anything is uploaded, and show what
 # the account sees instead.
 WRONG="$WORK/server/clickandbuilds/Site/wp-content"
 before=$(snapshot)
@@ -132,7 +132,19 @@ check "creates nothing at the wrong path" absent "$WORK/server/clickandbuilds"
 check "leaves the server unchanged" test "$before" = "$(snapshot)"
 check "lists what the account sees where it logs in" grep -q '^  wp-content' "$WORK/wrong-1.log"
 check "names the setting to fix" grep -q 'set REMOTE_WP_CONTENT' "$WORK/wrong-1.log"
-check "asks for the full path" grep -q 'full wp-content path' "$WORK/wrong-1.log"
+check "explains paths from the login folder" grep -q 'without a leading slash' "$WORK/wrong-1.log"
+
+# A path without a leading slash starts from the folder the account logs in to.
+# IONOS SFTP needs this form: clickandbuilds/<site>/wp-content.
+before=$(snapshot)
+if REMOTE_WP_CONTENT=wp-content DRY_RUN=1 "$FIX/deploy/deploy.sh" "$PKG" > "$WORK/relative.log" 2>&1; then
+    pass "accepts a path relative to the login folder"
+else
+    fail "accepts a path relative to the login folder"; cat "$WORK/relative.log"
+fi
+check "finds the deployed theme through it" grep -q 'Removed from the server (dry run: would be): 0' "$WORK/relative.log"
+check "uploads nothing new through it" grep -q 'Files uploaded (dry run: would be): 0' "$WORK/relative.log"
+check "relative dry run changes nothing" test "$before" = "$(snapshot)"
 
 if env -u REMOTE_WP_CONTENT DRY_RUN=1 "$FIX/deploy/deploy.sh" "$PKG" >/dev/null 2>&1; then
     fail "refuses to run without REMOTE_WP_CONTENT"

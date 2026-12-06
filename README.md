@@ -84,7 +84,7 @@ In GitHub, Settings > Environments, create `production` and `staging` and add:
 | `SFTP_PRIVATE_KEY` | secret | Private key whose public key IONOS accepts (preferred) |
 | `SFTP_PASSWORD` | secret | Only if IONOS doesn't accept a key for this account |
 | `CF_API_TOKEN` | secret | Cloudflare token with Zone > Cache Purge for this zone |
-| `REMOTE_WP_CONTENT` | secret or variable | Full `wp-content` path as this SFTP account sees it. On IONOS that's the Absolute path on the SFTP user's page, cut after `wp-content`: `/kunden/homepages/NN/dNNNNNNNNN/htdocs/clickandbuilds/InnsbruckCityApartments/wp-content`. The Relative path shown there (`/clickandbuilds/...`) doesn't resolve over SFTP. This repo is public and so are its run logs: saved as a secret, the path shows as `***` there |
+| `REMOTE_WP_CONTENT` | variable (or secret) | `wp-content` path as this SFTP account sees it. Without a leading slash it starts from the folder the account logs in to. On IONOS that's the web space root, so use `clickandbuilds/InnsbruckCityApartments/wp-content`: neither path on IONOS's SFTP page works over SFTP. The run logs are public like the repo, so use a secret if the path holds anything private |
 | `SITE_URL` | variable | e.g. `https://innsbruck-cityapartments.com` |
 | `CF_ZONE_ID` | variable | Zone ID from the Cloudflare dashboard |
 | `SFTP_KNOWN_HOSTS` | variable | The server's host key line; the first run prints it |
@@ -99,7 +99,8 @@ site it should remove the old junk in the theme folder (`.git`,
 has no `themes/` or no `plugins/` folder, the run stops before changing
 anything and prints the folders the account sees where it logs in. That check
 can't tell one site's `wp-content` from another's, so the dry run's list is
-still how you confirm the path is this site's. Adding a
+still how you confirm the path is this site's. Judge it by the removals: a dry
+run prints `mkdir -p` for every folder it mirrors to, existing or not. Adding a
 required reviewer to `production` makes every production deploy wait for an
 approval click.
 
