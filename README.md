@@ -84,7 +84,7 @@ In GitHub, Settings > Environments, create `production` and `staging` and add:
 | `SFTP_PRIVATE_KEY` | secret | Private key whose public key IONOS accepts (preferred) |
 | `SFTP_PASSWORD` | secret | Only if IONOS doesn't accept a key for this account |
 | `CF_API_TOKEN` | secret | Cloudflare token with Zone > Cache Purge for this zone |
-| `REMOTE_WP_CONTENT` | variable | `wp-content` path as SFTP sees it, e.g. `/clickandbuilds/InnsbruckCityApartments/wp-content` |
+| `REMOTE_WP_CONTENT` | variable | `wp-content` path as this SFTP account sees it: `/wp-content` if the account's root folder is the WordPress folder, `/clickandbuilds/InnsbruckCityApartments/wp-content` if it's the whole webspace |
 | `SITE_URL` | variable | e.g. `https://innsbruck-cityapartments.com` |
 | `CF_ZONE_ID` | variable | Zone ID from the Cloudflare dashboard |
 | `SFTP_KNOWN_HOSTS` | variable | The server's host key line; the first run prints it |
@@ -93,7 +93,11 @@ In GitHub, Settings > Environments, create `production` and `staging` and add:
 | `DEPLOY_ENABLED` | variable | `true` to upload; anything else means dry run |
 
 Until `DEPLOY_ENABLED` is `true`, a push only prints what would be uploaded
-and deleted. Run a dry run first and read its list of deletions. Adding a
+and deleted. Run a dry run first and read its list of deletions: on the live
+site it should remove the old junk in the theme folder (`.git`,
+`node_modules`, ...), not upload every file as new. If `REMOTE_WP_CONTENT`
+isn't the site's `wp-content` for this account, the run stops before changing
+anything and prints the folders the account sees where it logs in. Adding a
 required reviewer to `production` makes every production deploy wait for an
 approval click.
 

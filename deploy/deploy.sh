@@ -66,6 +66,29 @@ else
     fi
 fi
 
+# Settings and connection shared by every lftp session.
+header() { # header [cmd:fail-exit value, default yes]
+    echo "set cmd:fail-exit ${1:-yes}"
+    echo "set net:max-retries 3"
+    echo "set net:reconnect-interval-base 5"
+    echo "set net:timeout 30"
+    if [ -n "$SSH" ]; then echo "set sftp:connect-program \"$SSH\""; fi
+    echo "open $OPEN \"$URL\""
+}
+
+# Before changing anything, check that REMOTE is a wp-content folder for this
+# account. An SFTP user with its own root folder sees other paths, and
+# mirroring to a path that doesn't exist would upload a second copy there.
+{ header; echo "cls -1d \"$REMOTE/themes\" \"$REMOTE/plugins\""; } > "$TMP/check.lftp"
+if ! lftp -f "$TMP/check.lftp" > "$TMP/check.log" 2>&1; then
+    echo "deploy: no themes/ and plugins/ folders under $REMOTE for this account:" >&2
+    sed 's/^/  /' "$TMP/check.log" >&2
+    echo "deploy: this is where the account logs in, and what it sees there:" >&2
+    { header no; echo "pwd"; echo "cls -1"; } > "$TMP/look.lftp"
+    lftp -f "$TMP/look.lftp" 2>&1 | sed 's/^/  /' >&2 || true
+    die "set REMOTE_WP_CONTENT to the wp-content path as this account sees it (/wp-content when the account's root is the WordPress folder)"
+fi
+
 if [ "$DRY_RUN" = 1 ]; then
     DRY="--dry-run"
     echo "DRY RUN: nothing on the server will change."
@@ -77,12 +100,7 @@ L="$PKG/themes/tailpress"
 R="$REMOTE/themes/tailpress"
 
 {
-    echo "set cmd:fail-exit yes"
-    echo "set net:max-retries 3"
-    echo "set net:reconnect-interval-base 5"
-    echo "set net:timeout 30"
-    if [ -n "$SSH" ]; then echo "set sftp:connect-program \"$SSH\""; fi
-    echo "open $OPEN \"$URL\""
+    header
     # 1. PHP dependencies, so new classes exist before templates use them
     echo "$MIRROR --delete \"$L/vendor\" \"$R/vendor\""
     # 2. new hashed CSS/JS next to the old ones; pages keep loading the old ones
