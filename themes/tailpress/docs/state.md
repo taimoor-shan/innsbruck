@@ -45,7 +45,7 @@ _Record anything the agent tried and failed to do._
 | Issue | Details | Status |
 | ----- | ------- | ------ |
 | `DISALLOW_FILE_EDIT` not set on production | Cowboy can't reach `wp-config.php` (it sits outside wp-content), its `wp_cli` tool blocks `config set`, and WP-CLI isn't installed on the server. The line has to be added by hand. | Open |
-| Production `REMOTE_WP_CONTENT` doesn't reach the live site | The 6 Dec 13:01 dry run logged in over SFTP from GitHub but found no theme or plugins under `/clickandbuilds/InnsbruckCityApartments/wp-content`: it would have uploaded all 322 files as new and removed nothing. That is the Relative path from the IONOS SFTP page, which SFTP doesn't resolve: IONOS SFTP needs the Absolute path (`/kunden/homepages/NN/dNNNNNNNNN/htdocs/clickandbuilds/InnsbruckCityApartments/wp-content`), which the owner has been given. `deploy.sh` now stops when `themes/` or `plugins/` is missing at that path, and lists what the account sees. | Open: waiting for the owner's dry run |
+| Production `REMOTE_WP_CONTENT` doesn't reach the live site | Neither path on the IONOS SFTP page works over SFTP. With the Relative path (`/clickandbuilds/InnsbruckCityApartments/wp-content`) the 6 Dec 13:01 dry run would have uploaded all 322 files and removed nothing. With the Absolute path (`/kunden/homepages/NN/dNNNNNNNNN/htdocs/...`) the 18:10 run stopped at the path check. That run showed the account logs in at the web space root (`clickandbuilds/`, `logs/`, `index.html`), and WordPress reports its folder as `/homepages/NN/dNNNNNNNNN/htdocs/clickandbuilds/InnsbruckCityApartments/wp-content` (no `/kunden`). The owner was given the login-relative `clickandbuilds/InnsbruckCityApartments/wp-content`, which the tests show the script handles. Note: a dry run prints `mkdir -p` for every target folder, existing or not; only the removals show the path is right. | Open: waiting for the owner's dry run |
 | Live `themes/tailpress/.vscode/sftp.json` is publicly readable and holds an SFTP password | Not on the owner's delete list, so it waits for their go-ahead (the first real deploy also removes it). The password must be changed in IONOS either way: the file has been public since 2 Oct. | Open |
 
 ---
@@ -74,7 +74,7 @@ Production cleanup (2026-12-06, through Cowboy): 65 files removed from the live 
 ## Next Steps
 
 - Change the SFTP password in IONOS (the old one is public in the live theme's `.vscode/sftp.json`), then delete that file.
-- Set production `REMOTE_WP_CONTENT` to the IONOS Absolute path, as a secret (the repo and its run logs are public), and run the dry run again: it must list the old junk for removal, not upload every file as new. Then set DEPLOY_ENABLED=true.
+- Set production `REMOTE_WP_CONTENT` to `clickandbuilds/InnsbruckCityApartments/wp-content` (no leading slash) and run the dry run again: it must list the old junk for removal. Then set DEPLOY_ENABLED=true.
 - First real deploy removes the rest of the junk in the live theme folder (.git, node_modules, .vscode, notes and source files, empty dot folders).
 - Add `define( 'DISALLOW_FILE_EDIT', true );` to production `wp-config.php` by hand; create the staging site and push main to staging; turn off Cowboy's file-write tools on production after the first successful deploy.
 - Begin using this blackboard after every task per the rules in `.agent/rules/blackboard.md`.
