@@ -112,11 +112,11 @@ function tailpress_blog_hero_data()
 function tailpress_blog_cta_data()
 {
     return [
-        'title' => get_theme_mod('blog_cta_title', 'Ready to Experience the Tirol Mountains?'),
-        'subtitle' => get_theme_mod('blog_cta_subtitle', 'Book your luxury or premium apartment in Innsbruck and wake up to breathtaking Alpine views every morning.'),
-        'button1_text' => get_theme_mod('blog_cta_button1_text', 'View Luxury Units'),
+        'title' => get_theme_mod('blog_cta_title', 'Ready to Make Innsbruck Home?'),
+        'subtitle' => get_theme_mod('blog_cta_subtitle', 'Lease your luxury or premium apartment in Innsbruck and wake up to breathtaking Alpine views every morning.'),
+        'button1_text' => get_theme_mod('blog_cta_button1_text', 'View Luxury Apartments'),
         'button1_url' => get_theme_mod('blog_cta_button1_url', home_url('/property_type/luxury/')),
-        'button2_text' => get_theme_mod('blog_cta_button2_text', 'View Premium Units'),
+        'button2_text' => get_theme_mod('blog_cta_button2_text', 'View Premium Apartments'),
         'button2_url' => get_theme_mod('blog_cta_button2_url', home_url('/property_type/premium/')),
     ];
 }

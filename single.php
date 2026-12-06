@@ -125,15 +125,15 @@ $cta_data = tailpress_blog_cta_data();
         </section>
     <?php endif; ?>
 
-<!-- Booking CTA -->
+<!-- Rental enquiry CTA -->
 <div class="px-4">
 
     <div class="container max-w-4xl mx-auto px-4 text-center bg-primary/20  rounded-xl py-12 mb-12 border border-primary">
         <h2 class="text-2xl md:text-3xl lg:text-4xl font-bold mb-4">
-            <?php _e('Ready to Visit Innsbruck?', 'tailpress'); ?>
+            <?php _e('Find Your New Home in Innsbruck', 'tailpress'); ?>
         </h2>
         <p class="text-dark/70 max-w-xl mx-auto mb-8 text-base sm:text-lg font-medium">
-            <?php _e('Book your stay at Innsbruck City Apartments and experience Alpine luxury firsthand.', 'tailpress'); ?>
+            <?php _e('Enquire about long-term availability at Innsbruck City Apartments and make one of them your home.', 'tailpress'); ?>
         </p>
         <div class="flex flex-wrap justify-center gap-4">
             <?php

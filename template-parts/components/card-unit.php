@@ -180,7 +180,7 @@ $carousel_id = 'carousel-' . $post_id;
         <div class="flex gap-2 md:gap-3 mt-auto">
             <?php get_template_part('template-parts/components/button', null, [
                 'href' => home_url('/contact'),
-                'text' => 'Request Info',
+                'text' => 'Enquire Now',
                 'class' => 'flex-1 text-xs md:text-sm',
                 'style' => 'dark-solid'
             ]); ?>
@@ -188,7 +188,7 @@ $carousel_id = 'carousel-' . $post_id;
             <?php if (!$is_sold): ?>
                 <?php get_template_part('template-parts/components/button', null, [
                     'href' => get_permalink($post_id),
-                    'text' => 'View Details',
+                    'text' => 'View Apartment',
                     'style' => 'outline',
                     'class' => 'flex-1 text-xs md:text-sm',
                 ]); ?>

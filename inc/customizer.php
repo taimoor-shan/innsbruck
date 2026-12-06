@@ -123,7 +123,7 @@ function tailpress_customize_register($wp_customize)
 
     // Blog CTA Title
     $wp_customize->add_setting('blog_cta_title', array(
-        'default' => 'Ready to Experience the Tirol Mountains?',
+        'default' => 'Ready to Make Innsbruck Home?',
         'sanitize_callback' => 'sanitize_text_field',
         'transport' => 'refresh',
     ));
@@ -136,7 +136,7 @@ function tailpress_customize_register($wp_customize)
 
     // Blog CTA Subtitle
     $wp_customize->add_setting('blog_cta_subtitle', array(
-        'default' => 'Book your luxury or premium apartment in Innsbruck and wake up to breathtaking Alpine views every morning.',
+        'default' => 'Lease your luxury or premium apartment in Innsbruck and wake up to breathtaking Alpine views every morning.',
         'sanitize_callback' => 'sanitize_textarea_field',
         'transport' => 'refresh',
     ));
@@ -149,7 +149,7 @@ function tailpress_customize_register($wp_customize)
 
     // CTA Button 1 Text
     $wp_customize->add_setting('blog_cta_button1_text', array(
-        'default' => 'View Luxury Units',
+        'default' => 'View Luxury Apartments',
         'sanitize_callback' => 'sanitize_text_field',
         'transport' => 'refresh',
     ));
@@ -175,7 +175,7 @@ function tailpress_customize_register($wp_customize)
 
     // CTA Button 2 Text
     $wp_customize->add_setting('blog_cta_button2_text', array(
-        'default' => 'View Premium Units',
+        'default' => 'View Premium Apartments',
         'sanitize_callback' => 'sanitize_text_field',
         'transport' => 'refresh',
     ));
