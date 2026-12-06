@@ -96,8 +96,10 @@ Until `DEPLOY_ENABLED` is `true`, a push only prints what would be uploaded
 and deleted. Run a dry run first and read its list of deletions: on the live
 site it should remove the old junk in the theme folder (`.git`,
 `node_modules`, ...), not upload every file as new. If `REMOTE_WP_CONTENT`
-isn't the site's `wp-content` for this account, the run stops before changing
-anything and prints the folders the account sees where it logs in. Adding a
+has no `themes/` or no `plugins/` folder, the run stops before changing
+anything and prints the folders the account sees where it logs in. That check
+can't tell one site's `wp-content` from another's, so the dry run's list is
+still how you confirm the path is this site's. Adding a
 required reviewer to `production` makes every production deploy wait for an
 approval click.
 
