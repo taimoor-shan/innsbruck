@@ -81,7 +81,6 @@ R="$REMOTE/themes/tailpress"
     echo "set net:max-retries 3"
     echo "set net:reconnect-interval-base 5"
     echo "set net:timeout 30"
-    echo "set xfer:use-temp-file yes"
     if [ -n "$SSH" ]; then echo "set sftp:connect-program \"$SSH\""; fi
     echo "open $OPEN \"$URL\""
     # 1. PHP dependencies, so new classes exist before templates use them
