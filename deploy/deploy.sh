@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Upload a package made by deploy/package.sh to a WordPress server over SFTP.
+#
+# Usage: deploy/deploy.sh <package-dir>
+#
+# The theme folder and each ica-* plugin folder on the server end up identical
+# to the package: changed files are uploaded, files that aren't in the package
+# are deleted (old builds, .git, node_modules, stray wp-config copies...).
+# Nothing else in wp-content is touched. The order keeps the site working
+# while files change: vendor first, then the new hashed assets, then templates
+# and the manifest that points at the new assets, then old assets are pruned.
+#
+# Environment:
+#   REMOTE_WP_CONTENT  wp-content path as the SFTP account sees it (required)
+#   SFTP_HOST, SFTP_USER, SFTP_PORT (default 22)
+#   SFTP_PRIVATE_KEY   private key (preferred) ... or SFTP_PASSWORD
+#   SFTP_KNOWN_HOSTS   known_hosts line(s) for the server; when empty the key is
+#                      fetched with ssh-keyscan and printed so it can be pinned
+#   DRY_RUN=1          print what would change and change nothing (default)
+#   LFTP_URL           target URL instead of sftp://host (tests use file://)
+set -euo pipefail
+
+PKG=$(cd "${1:?usage: deploy/deploy.sh <package-dir>}" && pwd)
+REMOTE=${REMOTE_WP_CONTENT:?set REMOTE_WP_CONTENT to the wp-content path on the server}
+REMOTE=${REMOTE%/}
+DRY_RUN=${DRY_RUN:-1}
+PORT=${SFTP_PORT:-22}
+
+die() { echo "deploy: $*" >&2; exit 1; }
+[ -f "$PKG/themes/tailpress/dist/.vite/manifest.json" ] || die "$PKG is not a package from deploy/package.sh"
+case "$PKG$REMOTE${SFTP_USER:-}" in *'"'*) die "paths and user names may not contain double quotes" ;; esac
+
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+unset LFTP_PASSWORD
+SSH=""
+OPEN=""
+
+if [ -n "${LFTP_URL:-}" ]; then
+    URL=$LFTP_URL
+else
+    : "${SFTP_HOST:?set SFTP_HOST}" "${SFTP_USER:?set SFTP_USER}"
+    URL="sftp://$SFTP_HOST"
+    KNOWN="$TMP/known_hosts"
+    if [ -n "${SFTP_KNOWN_HOSTS:-}" ]; then
+        printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$KNOWN"
+    else
+        ssh-keyscan -p "$PORT" "$SFTP_HOST" > "$KNOWN" 2>/dev/null || true
+        [ -s "$KNOWN" ] || die "could not read the host key of $SFTP_HOST:$PORT"
+        echo "::warning::The server's host key isn't pinned. To pin it, save these lines as the SFTP_KNOWN_HOSTS variable:"
+        cat "$KNOWN"
+        ssh-keygen -lf "$KNOWN" || true
+    fi
+    SSH="ssh -a -x -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$KNOWN -o ServerAliveInterval=15"
+    if [ -n "${SFTP_PRIVATE_KEY:-}" ]; then
+        printf '%s\n' "$SFTP_PRIVATE_KEY" > "$TMP/key"
+        chmod 600 "$TMP/key"
+        SSH="$SSH -o BatchMode=yes -o IdentitiesOnly=yes -i $TMP/key"
+        OPEN="-u \"$SFTP_USER,\" -p $PORT"
+    elif [ -n "${SFTP_PASSWORD:-}" ]; then
+        export LFTP_PASSWORD=$SFTP_PASSWORD
+        SSH="$SSH -o PubkeyAuthentication=no"
+        OPEN="--env-password -u \"$SFTP_USER\" -p $PORT"
+    else
+        die "set SFTP_PRIVATE_KEY or SFTP_PASSWORD"
+    fi
+fi
+
+if [ "$DRY_RUN" = 1 ]; then
+    DRY="--dry-run"
+    echo "DRY RUN: nothing on the server will change."
+else
+    DRY=""
+fi
+MIRROR="mirror --reverse --no-perms --parallel=4 --verbose=1 $DRY"
+L="$PKG/themes/tailpress"
+R="$REMOTE/themes/tailpress"
+
+{
+    echo "set cmd:fail-exit yes"
+    echo "set net:max-retries 3"
+    echo "set net:reconnect-interval-base 5"
+    echo "set net:timeout 30"
+    echo "set xfer:use-temp-file yes"
+    if [ -n "$SSH" ]; then echo "set sftp:connect-program \"$SSH\""; fi
+    echo "open $OPEN \"$URL\""
+    # 1. PHP dependencies, so new classes exist before templates use them
+    echo "$MIRROR --delete \"$L/vendor\" \"$R/vendor\""
+    # 2. new hashed CSS/JS next to the old ones; pages keep loading the old ones
+    echo "$MIRROR \"$L/dist/assets\" \"$R/dist/assets\""
+    # 3. templates and the manifest: pages switch to the new assets. Deletes
+    #    everything in the theme folder that isn't in the package.
+    echo "$MIRROR --delete --exclude-glob vendor/ --exclude-glob dist/assets/ \"$L\" \"$R\""
+    # 4. prune the old assets
+    echo "$MIRROR --delete \"$L/dist/assets\" \"$R/dist/assets\""
+    # 5. our plugins, one folder each; other plugins are never touched
+    for dir in "$PKG"/plugins/*/; do
+        [ -d "$dir" ] || continue
+        name=$(basename "$dir")
+        echo "$MIRROR --delete \"$PKG/plugins/$name\" \"$REMOTE/plugins/$name\""
+    done
+} > "$TMP/script.lftp"
+
+echo "Deploying $PKG to $REMOTE"
+lftp -f "$TMP/script.lftp" 2>&1 | tee "$TMP/lftp.log"
+
+# A dry run prints the commands it would run; a real run reports what it did.
+if [ -n "$DRY" ]; then put="^(put|get) "; rm="^rm "; else put="^Transferring file"; rm="^Removing old"; fi
+uploads=$(grep -c -E "$put" "$TMP/lftp.log" || true)
+removals=$(grep -E "$rm" "$TMP/lftp.log" || true)
+echo
+echo "Files uploaded${DRY:+ (dry run: would be)}: $uploads"
+echo "Removed from the server${DRY:+ (dry run: would be)}: $(printf '%s' "$removals" | grep -c . || true)"
+if [ -n "$removals" ]; then printf '%s\n' "$removals" | sed 's/^/  /'; fi

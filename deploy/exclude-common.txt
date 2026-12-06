@@ -1,0 +1,27 @@
+# Never deployed, at any depth, from the theme or any plugin.
+# rsync filter syntax, read by deploy/package.sh.
+
+# Secrets
+wp-config*.php
+.env
+.env.*
+*.sql
+sftp.json
+
+# Version control, editors, AI tools, OS junk
+.git/
+.github/
+.vscode/
+.idea/
+.claude/
+.cursor/
+.agent/
+.codegraph/
+.kilo/
+.kilocode/
+graphify-out/
+node_modules/
+.gitignore
+.gitattributes
+.DS_Store
+*.log

@@ -1,0 +1,169 @@
+name: Build and deploy
+
+# Pull requests: build and test only.
+# Push to staging: deploy to the staging site. Push to main: deploy to production.
+# Manual run: pick a site; dry run (list changes only) is on by default.
+# Nothing is uploaded until the environment has its secrets and its
+# DEPLOY_ENABLED variable is "true"; until then a push only does a dry run.
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Site to deploy to (production only from main)
+        type: choice
+        options: [staging, production]
+        default: staging
+      dry_run:
+        description: Only list what would change on the server
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: PHP syntax check
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            out=$(php -l "$file" 2>&1) || { echo "$out"; status=1; }
+          done < <(find themes/tailpress plugins -name '*.php' -not -path '*/vendor/*' -not -path '*/node_modules/*' -print0)
+          exit $status
+
+      # Before the CSS build: app.css scans vendor/tailpress/framework for classes.
+      - name: Install PHP dependencies (runtime only)
+        working-directory: themes/tailpress
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: themes/tailpress/.nvmrc
+          cache: npm
+          cache-dependency-path: themes/tailpress/package-lock.json
+
+      - name: Build CSS and JS
+        working-directory: themes/tailpress
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package the deploy-only file set
+        run: deploy/package.sh build/site
+
+      - name: Test the deploy scripts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          deploy/tests/run.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: build/site
+          include-hidden-files: true # dist/.vite/manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}
+      url: ${{ vars.SITE_URL }}
+    concurrency:
+      group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: build/site
+
+      - name: Decide what this run does
+        id: mode
+        env:
+          TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/main' && 'production' || 'staging') }}
+          EVENT: ${{ github.event_name }}
+          DRY_INPUT: ${{ inputs.dry_run }}
+          DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+          REMOTE_WP_CONTENT: ${{ vars.REMOTE_WP_CONTENT }}
+          HAS_SFTP: ${{ secrets.SFTP_HOST != '' && secrets.SFTP_USER != '' && (secrets.SFTP_PRIVATE_KEY != '' || secrets.SFTP_PASSWORD != '') }}
+        run: |
+          if [ "$TARGET" = production ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Production deploys only run from main."
+            exit 1
+          fi
+          run=true
+          dry=1
+          if [ "$HAS_SFTP" != true ] || [ -z "$REMOTE_WP_CONTENT" ]; then
+            run=false
+            msg="The $TARGET environment has no SFTP secrets or REMOTE_WP_CONTENT yet, so nothing was deployed. See README.md."
+          elif [ "$EVENT" = workflow_dispatch ] && [ "$DRY_INPUT" = true ]; then
+            msg="Dry run requested: listing what would change on $TARGET."
+          elif [ "$DEPLOY_ENABLED" = true ]; then
+            dry=0
+            msg="Deploying to $TARGET."
+          else
+            msg="DEPLOY_ENABLED isn't \"true\" for $TARGET, so this is a dry run: it lists what would change and uploads nothing."
+          fi
+          echo "::notice::$msg"
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$dry" >> "$GITHUB_OUTPUT"
+
+      - name: Install lftp
+        if: steps.mode.outputs.run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+
+      - name: Upload theme and plugins over SFTP
+        if: steps.mode.outputs.run == 'true'
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_PORT: ${{ vars.SFTP_PORT }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
+          REMOTE_WP_CONTENT: ${{ vars.REMOTE_WP_CONTENT }}
+          DRY_RUN: ${{ steps.mode.outputs.dry_run }}
+        run: deploy/deploy.sh build/site
+
+      - name: Purge Cloudflare cache
+        if: steps.mode.outputs.run == 'true' && steps.mode.outputs.dry_run == '0' && vars.CF_ZONE_ID != ''
+        env:
+          CF_ZONE_ID: ${{ vars.CF_ZONE_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_PURGE_HOSTS: ${{ vars.CF_PURGE_HOSTS }}
+        run: deploy/purge-cloudflare.sh
+
+      - name: Check the site serves the new CSS
+        if: steps.mode.outputs.run == 'true' && steps.mode.outputs.dry_run == '0' && vars.SITE_URL != ''
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: deploy/smoke-test.sh "$SITE_URL" build/site
