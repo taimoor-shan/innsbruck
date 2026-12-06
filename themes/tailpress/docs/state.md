@@ -16,7 +16,9 @@ _No active mission. Awaiting next task assignment._
 | Decision                             | Rationale                                                                               | Date         |
 | ------------------------------------ | --------------------------------------------------------------------------------------- | ------------ |
 | WordPress + TailPress (Tailwind CSS) | Rapid theme development with utility-first CSS on a proven CMS                          | Pre-existing |
-| Vite for asset compilation           | Fast HMR, modern bundling; configured with stable filenames for production              | 2026-02-16   |
+| Vite for asset compilation           | Fast HMR, modern bundling; content-hashed file names since 2026-12-06 (were stable)     | 2026-02-16   |
+| Repo root is wp-content              | Theme and our ica-* plugins in one repo; whitelist .gitignore keeps core, uploads and third-party plugins out | 2026-12-06 |
+| Deploy only through GitHub Actions   | CI builds dist/ and vendor/, uploads a deploy-only file set over SFTP (lftp), purges Cloudflare; staging branch -> staging, main -> production | 2026-12-06 |
 | ACF for custom fields                | Flexible, developer-friendly custom field management for CPTs (Property, Unit, Listing) | Pre-existing |
 | Alpine.js for interactivity          | Lightweight reactive JS for accordion, popups, and UI state without a heavy framework   | Pre-existing |
 | Contact Form 7 for forms             | Industry-standard WP form plugin; styled to match theme design                          | Pre-existing |
@@ -30,7 +32,9 @@ _Record explanations for complex or non-obvious code decisions here._
 
 | File / Function | Why It's Written That Way |
 | --------------- | ------------------------- |
-|                 |                           |
+| `functions.php` `tailpress_setup_editor_styles()` | Reads the hashed editor stylesheet name from the Vite manifest but passes a theme-relative path, so WordPress reads it from disk instead of an HTTP loopback request. |
+| `resources/css/app.css` `@source inline(...)` | `hero.php` builds `justify-*` / `text-*` from its `text` argument; the scanner can't see those classes, so every value is listed. |
+| `deploy/deploy.sh` upload order | vendor, then new hashed assets, then templates and manifest, then prune old assets: no page ever points at a file that isn't there yet. |
 
 ---
 
@@ -50,19 +54,22 @@ _Track hacks, shortcuts, and things that need revisiting._
 
 | Item | Location | Priority |
 | ---- | -------- | -------- |
-|      |          |          |
+| Local `vendor/tailpress/framework` has untracked patches (Compiler.php, ViteCompiler.php). CI installs stock 5.0.3; the patches aren't needed with hashed file names. | local `vendor/` | Low |
+| Branches from before the wp-content layout (master, blog, rebranding, ...) keep the theme at the repo root; don't check them out in wp-content. | git | Low |
 
 ---
 
 ## Current Context
 
-_Last updated: 2026-02-23_
+_Last updated: 2026-12-06_
 
-Initial blackboard creation. No task changes to report yet.
+Deploy pipeline: live server edits reconciled into git (11 theme files, 3 ica plugins), repo re-rooted at wp-content, Tailwind scans plugins and safelists PHP-built classes, Vite hashes file names, GitHub Action builds and deploys over SFTP with Cloudflare purge. See README.md at the repo root.
 
 ---
 
 ## Next Steps
 
+- Add the production and staging environment secrets and variables (README.md), run a dry run, then set DEPLOY_ENABLED=true.
+- First real deploy removes the junk in the live theme folder (.git, node_modules, CLAUDE.md, sftp.json, wp-config copy ...).
+- Set DISALLOW_FILE_EDIT on production; create the staging site; turn off Cowboy's file-write tools on production.
 - Begin using this blackboard after every task per the rules in `.agent/rules/blackboard.md`.
-- Run `/handoff` at the end of each session to commit state and generate a resume string.
