@@ -19,12 +19,9 @@ $content = $args['content'] ?? '';
 $buttons = $args['buttons'] ?? '';
 $height_class = $args['height'] ?? 'h-[50vh]';
 $position_class = $args['position'] ?? 'bg-[position:50%]';
-$width_class = $args['width'] ?? 'max-w-[750px]';
+$width_class = $args['width'] ?? 'max-w-[620px]';
 $text_class = $args['text'] ?? 'center';
 $title = $args['title'] ?? '';
-
-
-
 
 // Determine video mime type from extension
 $video_type = '';
@@ -71,7 +68,7 @@ if ($video) {
 
 <style>
     .hero-content h1 {
-        font-size: min(max(46px, 9vw), 56px);
+        font-size: min(max(46px, 9vw), 54px);
         line-height: 1.02;
 		font-weight:600;
         margin-bottom: 16px;
