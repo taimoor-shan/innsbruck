@@ -111,6 +111,12 @@ check "retired plugin file removed" absent "$SERVER/plugins/ica-seo/retired.php"
 check "third-party plugin untouched" test "$(cat "$SERVER/plugins/akismet/akismet.php")" = '<?php'
 check "other themes untouched" test -f "$SERVER/themes/twentytwentyfive/style.css"
 check "uploads untouched" test -f "$SERVER/uploads/2026/11/photo.jpg"
+# A real run reports a replaced file as "Removing old file" before uploading it
+# again. The summary must count only what is gone: 7 in this fixture (vendor/old,
+# .git, CLAUDE.md, node_modules, wp-config.php, app.css, retired.php).
+removed_list() { awk '/^Removed from the server/{f=1;next} f&&/^  /{print} f&&!/^  /{exit}' "$1"; }
+check "real run counts only deleted files" grep -qx 'Removed from the server: 7' "$WORK/real.log"
+check "replaced files aren't listed as removed" test -z "$(removed_list "$WORK/real.log" | grep -E 'header\.php|manifest\.json')"
 
 if DRY_RUN=0 "$FIX/deploy/deploy.sh" "$PKG" > "$WORK/again.log" 2>&1; then pass "second deploy succeeds"; else fail "second deploy succeeds"; cat "$WORK/again.log"; fi
 check "second deploy leaves the same result" diff -r "$P" "$S"
@@ -151,6 +157,40 @@ if env -u REMOTE_WP_CONTENT DRY_RUN=1 "$FIX/deploy/deploy.sh" "$PKG" >/dev/null 
 else
     pass "refuses to run without REMOTE_WP_CONTENT"
 fi
+
+echo "smoke-test.sh"
+# A small web server stands in for the live site. Its home page is large and
+# links the new CSS near the top, like the real one, so a check that stops
+# reading at the first match still has to pass.
+WWW="$WORK/www"
+css=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["resources/css/app.css"]["file"])' "$P/dist/.vite/manifest.json")
+mkdir -p "$WWW/wp-content/themes/tailpress/dist/$(dirname "$css")"
+home_page() { # home_page <css path under dist/ to link>
+    { printf '<!doctype html><link rel="stylesheet" href="/wp-content/themes/tailpress/dist/%s">\n' "$1"
+      head -c 1000000 /dev/zero | tr '\0' x; echo; } > "$WWW/index.html"
+}
+python3 -I -c '
+import functools, http.server, sys
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[1])
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+print(server.server_address[1], flush=True)
+server.serve_forever()
+' "$WWW" > "$WORK/www.port" 2>/dev/null &
+WWW_PID=$!
+trap 'kill "$WWW_PID" 2>/dev/null || true; rm -rf "$WORK"' EXIT
+for _ in $(seq 50); do [ -s "$WORK/www.port" ] && break; sleep 0.1; done
+SITE="http://127.0.0.1:$(head -n1 "$WORK/www.port")"
+smoke() { SMOKE_ATTEMPTS=1 SMOKE_DELAY=0 "$FIX/deploy/smoke-test.sh" "$SITE" "$PKG" > "$WORK/smoke.log" 2>&1; }
+
+echo 'body{}' > "$WWW/wp-content/themes/tailpress/dist/$css"
+home_page "$css"
+if smoke; then pass "passes when the home page links the new CSS"; else fail "passes when the home page links the new CSS"; cat "$WORK/smoke.log"; fi
+home_page assets/app.css
+if smoke; then fail "fails when the home page links the old CSS"; else pass "fails when the home page links the old CSS"; fi
+home_page "$css"
+rm "$WWW/wp-content/themes/tailpress/dist/$css"
+if smoke; then fail "fails when the new CSS file is missing"; else pass "fails when the new CSS file is missing"; fi
+kill "$WWW_PID" 2>/dev/null || true
 
 echo "sftp.example.json"
 check "its ignore list covers every deploy exclusion" python3 -I - "$REPO/deploy" <<'PY'

@@ -16,10 +16,15 @@ css=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["resour
     "$PKG/themes/tailpress/dist/.vite/manifest.json")
 echo "Expecting dist/$css on $SITE/"
 
-for attempt in 1 2 3 4 5 6; do
+ATTEMPTS=${SMOKE_ATTEMPTS:-6}
+DELAY=${SMOKE_DELAY:-10}
+for attempt in $(seq "$ATTEMPTS"); do
     html=$(curl -sS -L -A "$UA" --max-time 30 -w '\n%{http_code}' "$SITE/?deploy-check=$(date +%s)") || html=$'\n000'
     status=${html##*$'\n'}
-    if [ "$status" = 200 ] && printf '%s' "$html" | grep -q "dist/$css"; then
+    # A pattern match, not printf | grep -q: grep stops reading at the first
+    # match, printf then fails writing the rest of a large page, and pipefail
+    # turns that into a failed check.
+    if [ "$status" = 200 ] && [[ $html == *"dist/$css"* ]]; then
         css_status=$(curl -sS -o /dev/null -A "$UA" --max-time 30 -w '%{http_code}' \
             "$SITE/wp-content/themes/tailpress/dist/$css") || css_status=000
         if [ "$css_status" = 200 ]; then
@@ -30,7 +35,7 @@ for attempt in 1 2 3 4 5 6; do
     else
         echo "Attempt $attempt: home page answered $status$([ "$status" = 200 ] && echo ', but without the new CSS')"
     fi
-    sleep 10
+    if [ "$attempt" -lt "$ATTEMPTS" ]; then sleep "$DELAY"; fi
 done
 
 echo "Smoke test failed: the site isn't serving dist/$css." >&2

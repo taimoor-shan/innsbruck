@@ -102,21 +102,28 @@ MIRROR="mirror --reverse --no-perms --parallel=4 --verbose=1 $DRY"
 L="$PKG/themes/tailpress"
 R="$REMOTE/themes/tailpress"
 
+step() { echo "echo \"Step: $1\""; } # a line in the log before each folder
+
 {
     header
     # 1. PHP dependencies, so new classes exist before templates use them
+    step vendor
     echo "$MIRROR --delete \"$L/vendor\" \"$R/vendor\""
     # 2. new hashed CSS/JS next to the old ones; pages keep loading the old ones
+    step "new assets"
     echo "$MIRROR \"$L/dist/assets\" \"$R/dist/assets\""
     # 3. templates and the manifest: pages switch to the new assets. Deletes
     #    everything in the theme folder that isn't in the package.
+    step theme
     echo "$MIRROR --delete --exclude-glob vendor/ --exclude-glob dist/assets/ \"$L\" \"$R\""
     # 4. prune the old assets
+    step "old assets"
     echo "$MIRROR --delete \"$L/dist/assets\" \"$R/dist/assets\""
     # 5. our plugins, one folder each; other plugins are never touched
     for dir in "$PKG"/plugins/*/; do
         [ -d "$dir" ] || continue
         name=$(basename "$dir")
+        step "plugins/$name"
         echo "$MIRROR --delete \"$PKG/plugins/$name\" \"$REMOTE/plugins/$name\""
     done
 } > "$TMP/script.lftp"
@@ -124,10 +131,30 @@ R="$REMOTE/themes/tailpress"
 echo "Deploying $PKG to $REMOTE"
 lftp -f "$TMP/script.lftp" 2>&1 | tee "$TMP/lftp.log"
 
-# A dry run prints the commands it would run; a real run reports what it did.
-if [ -n "$DRY" ]; then put="^(put|get) "; rm="^rm "; else put="^Transferring file"; rm="^Removing old"; fi
-uploads=$(grep -c -E "$put" "$TMP/lftp.log" || true)
-removals=$(grep -E "$rm" "$TMP/lftp.log" || true)
+# A dry run prints the commands it would run. A real run reports what it did,
+# and shows a replaced file as "Removing old file" before uploading it again:
+# only a removal with no upload of the same name in the same step is a deletion.
+if [ -n "$DRY" ]; then
+    uploads=$(grep -c -E "^(put|get) " "$TMP/lftp.log" || true)
+    removals=$(grep -E "^rm " "$TMP/lftp.log" || true)
+else
+    uploads=$(grep -c "^Transferring file" "$TMP/lftp.log" || true)
+    removals=$(awk '
+        function flush(i) {
+            for (i = 1; i <= k; i++) {
+                if (sent[name[i]] > 0) { sent[name[i]]-- } else { print line[i] }
+            }
+            k = 0
+            split("", sent)
+        }
+        /^Step: / { flush() }
+        /^Transferring file `/ { n = $0; sub(/^Transferring file `/, "", n); sent[n]++ }
+        /^Removing old (file|directory) `/ {
+            line[++k] = $0; n = $0; sub(/^Removing old (file|directory) `/, "", n); name[k] = n
+        }
+        END { flush() }
+    ' "$TMP/lftp.log")
+fi
 echo
 echo "Files uploaded${DRY:+ (dry run: would be)}: $uploads"
 echo "Removed from the server${DRY:+ (dry run: would be)}: $(printf '%s' "$removals" | grep -c . || true)"
