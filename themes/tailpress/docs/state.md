@@ -45,8 +45,8 @@ _Record anything the agent tried and failed to do._
 | Issue | Details | Status |
 | ----- | ------- | ------ |
 | `DISALLOW_FILE_EDIT` not set on production | Cowboy can't reach `wp-config.php` (it sits outside wp-content), its `wp_cli` tool blocks `config set`, and WP-CLI isn't installed on the server. The line has to be added by hand. | Open |
-| Production `REMOTE_WP_CONTENT` doesn't reach the live site | Neither path on the IONOS SFTP page works over SFTP. With the Relative path (`/clickandbuilds/InnsbruckCityApartments/wp-content`) the 6 Dec 13:01 dry run would have uploaded all 322 files and removed nothing. With the Absolute path (`/kunden/homepages/NN/dNNNNNNNNN/htdocs/...`) the 18:10 run stopped at the path check. That run showed the account logs in at the web space root (`clickandbuilds/`, `logs/`, `index.html`), and WordPress reports its folder as `/homepages/NN/dNNNNNNNNN/htdocs/clickandbuilds/InnsbruckCityApartments/wp-content` (no `/kunden`). The owner was given the login-relative `clickandbuilds/InnsbruckCityApartments/wp-content`, which the tests show the script handles. Note: a dry run prints `mkdir -p` for every target folder, existing or not; only the removals show the path is right. | Open: waiting for the owner's dry run |
-| Live `themes/tailpress/.vscode/sftp.json` is publicly readable and holds an SFTP password | Not on the owner's delete list, so it waits for their go-ahead (the first real deploy also removes it). The password must be changed in IONOS either way: the file has been public since 2 Oct. | Open |
+| Production `REMOTE_WP_CONTENT` doesn't reach the live site | Neither path on the IONOS SFTP page works over SFTP; the login-relative `clickandbuilds/InnsbruckCityApartments/wp-content` (no leading slash) does. Note: a dry run prints `mkdir -p` for every target folder, existing or not; only the removals show the path is right. | Resolved 2026-12-06 |
+| SFTP password was public | The live theme's `.vscode/sftp.json` held it, readable since 2 Oct. The first real deploy removed the file (404 since 6 Dec); the password still has to be changed in IONOS and in the `SFTP_PASSWORD` secret. | Open |
 
 ---
 
@@ -63,18 +63,23 @@ _Track hacks, shortcuts, and things that need revisiting._
 
 ## Current Context
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-07_
 
 Deploy pipeline: live server edits reconciled into git (11 theme files, 3 ica plugins), repo re-rooted at wp-content, Tailwind scans plugins and safelists PHP-built classes, Vite hashes file names, GitHub Action builds and deploys over SFTP with Cloudflare purge. See README.md at the repo root.
 
 Production cleanup (2026-12-06, through Cowboy): 65 files removed from the live theme folder: everything in `.claude/`, `.cursor/`, `.agent/` and `.codegraph/`, `CLAUDE.md`, `.DS_Store`, the theme's `wp-config.php` copy and all of `graphify-out/`. Still there until the first real deploy: `.git/` (HTTP 403), `node_modules/`, `.vscode/sftp.json`, notes and source files in the theme root, and the empty dot folders.
 
+
+First real deploy (2026-12-06 18:33 UTC, run 47686007120): 319 files uploaded, theme junk removed (`.git`, `node_modules`, `.vscode`, notes, sources), Cloudflare purged. The site serves hashed `dist/assets/app-*.css` with `max-w-[750px]`. The run was marked failed only by a smoke-test bug (`printf | grep -q` under pipefail fails on a large page once grep stops reading); fixed with a test, along with the real-run removal count, which counted replaced files as removed.
+
+Local repo: on 2026-12-07 the owner deleted `wp-content/.git` by accident. Rebuilt from GitHub (nothing lost: old local branches were already in main; `refs/original` with the pre-scrub history is gone, which is fine). Their uncommitted `hero.php` edit (620px width, 54px heading) was kept.
 ---
 
 ## Next Steps
 
-- Change the SFTP password in IONOS (the old one is public in the live theme's `.vscode/sftp.json`), then delete that file.
-- Set production `REMOTE_WP_CONTENT` to `clickandbuilds/InnsbruckCityApartments/wp-content` (no leading slash) and run the dry run again: it must list the old junk for removal. Then set DEPLOY_ENABLED=true.
-- First real deploy removes the rest of the junk in the live theme folder (.git, node_modules, .vscode, notes and source files, empty dot folders).
-- Add `define( 'DISALLOW_FILE_EDIT', true );` to production `wp-config.php` by hand; create the staging site and push main to staging; turn off Cowboy's file-write tools on production after the first successful deploy.
+- Change the SFTP password in IONOS and update the `SFTP_PASSWORD` secret (the old one was public until 6 Dec).
+- Turn off Cowboy's file-write tools on production: code now ships only through main and the deploy workflow (owner's rule).
+- Add `define( 'DISALLOW_FILE_EDIT', true );` to production `wp-config.php` by hand.
+- Create the staging site and its GitHub environment, then the staging branch.
+- Optional: pin the server's host key with the `SFTP_KNOWN_HOSTS` variable (each run prints the lines).
 - Begin using this blackboard after every task per the rules in `.agent/rules/blackboard.md`.
