@@ -3,6 +3,8 @@ name: Build and deploy
 # Pull requests: build and test only.
 # Push to staging: deploy to the staging site. Push to main: deploy to production.
 # Manual run: pick a site; dry run (list changes only) is on by default.
+# Only files that changed since the last deploy are uploaded; a manual run can
+# upload every file instead.
 # Nothing is uploaded until the environment has its secrets and its
 # DEPLOY_ENABLED variable is "true"; until then a push only does a dry run.
 
@@ -21,6 +23,10 @@ on:
         description: Only list what would change on the server
         type: boolean
         default: true
+      upload_all:
+        description: Upload every file, not only the ones that changed (after files were changed by hand on the server)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,10 +76,11 @@ jobs:
       - name: Package the deploy-only file set
         run: deploy/package.sh build/site
 
+      # openssh-sftp-server lets the tests deploy over real SFTP, as to IONOS.
       - name: Test the deploy scripts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq lftp
+          sudo apt-get install -y -qq --no-install-recommends lftp openssh-sftp-server
           deploy/tests/run.sh
 
       - uses: actions/upload-artifact@v7
@@ -141,7 +148,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq lftp
 
-      - name: Upload theme and plugins over SFTP
+      - name: Upload changed theme and plugin files over SFTP
+        id: upload
         if: steps.mode.outputs.run == 'true'
         env:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
@@ -152,10 +160,13 @@ jobs:
           SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
           REMOTE_WP_CONTENT: ${{ secrets.REMOTE_WP_CONTENT || vars.REMOTE_WP_CONTENT }}
           DRY_RUN: ${{ steps.mode.outputs.dry_run }}
+          DEPLOY_ALL: ${{ inputs.upload_all && '1' || '0' }}
         run: deploy/deploy.sh build/site
 
+      # Only when a changed file is cached under a fixed URL (deploy.sh decides),
+      # or always if CF_PURGE is "always".
       - name: Purge Cloudflare cache
-        if: steps.mode.outputs.run == 'true' && steps.mode.outputs.dry_run == '0' && vars.CF_ZONE_ID != ''
+        if: steps.mode.outputs.run == 'true' && steps.mode.outputs.dry_run == '0' && vars.CF_ZONE_ID != '' && (steps.upload.outputs.purge == 'true' || vars.CF_PURGE == 'always')
         env:
           CF_ZONE_ID: ${{ vars.CF_ZONE_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
