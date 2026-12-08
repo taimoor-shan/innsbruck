@@ -10,6 +10,10 @@
 $post_id = $args['post_id'] ?? get_the_ID();
 $title = get_the_title($post_id);
 $price = get_field('property_price', $post_id);
+$price_note = get_post_meta($post_id, 'price_note', true);
+if (!$price_note) {
+    $price_note = 'Utilities included, fully furnished';
+}
 $size = get_field('size', $post_id);
 $bedrooms = get_field('bedrooms', $post_id);
 $livingroom = get_field('livingroom', $post_id);
@@ -152,7 +156,7 @@ $carousel_id = 'carousel-' . $post_id;
                     <span class="text-sm md:text-base font-medium">From </span><span itemprop="price" content="<?php echo esc_attr($price); ?>">€<?php echo number_format((float) $price, 0, '.', ','); ?></span><span class="text-sm md:text-base font-medium"> / month</span>
                     <meta itemprop="priceCurrency" content="EUR">
                 </span>
-                <span class="block w-full text-xs text-gray">Utilities included, fully furnished</span>
+                <span class="block w-full text-xs text-gray"><?php echo esc_html($price_note); ?></span>
             <?php endif; ?>
         </div>
 
