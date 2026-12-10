@@ -4,8 +4,8 @@
  *
  * German content lives in pages under the /de/ parent page. A page pair is
  * linked with post meta on each side:
- *   _ica_alt_en  (on the German page)  full URL of the English equivalent
- *   _ica_alt_de  (on the English page) full URL of the German equivalent
+ *   ica_alt_en  (on the German page)  full URL of the English equivalent
+ *   ica_alt_de  (on the English page) full URL of the German equivalent
  * Pages without a pair get only their own language attribute.
  */
 
@@ -44,10 +44,10 @@ add_action('wp_head', function () {
     $self = get_permalink($id);
     if (ica_seo_is_german()) {
         $de = $self;
-        $en = get_post_meta($id, '_ica_alt_en', true);
+        $en = get_post_meta($id, 'ica_alt_en', true);
     } else {
         $en = $self;
-        $de = get_post_meta($id, '_ica_alt_de', true);
+        $de = get_post_meta($id, 'ica_alt_de', true);
     }
     if (!$en || !$de) {
         return;
