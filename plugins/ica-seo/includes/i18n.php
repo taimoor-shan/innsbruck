@@ -42,16 +42,23 @@ add_action('wp_head', function () {
     }
     $id   = get_queried_object_id();
     $self = get_permalink($id);
-    if (ica_seo_is_german()) {
-        $de = $self;
-        $en = get_post_meta($id, 'ica_alt_en', true);
-    } else {
-        $en = $self;
-        $de = get_post_meta($id, 'ica_alt_de', true);
-    }
-    if (!$en || !$de) {
+    $german = ica_seo_is_german();
+    $other  = get_post_meta($id, $german ? 'ica_alt_en' : 'ica_alt_de', true);
+    if (!$self || !$other) {
         return;
     }
+    // Only print the tags for a confirmed pair: the other page must be
+    // published and must point back here, or Google ignores the tags anyway.
+    $other_id = url_to_postid($other);
+    if (!$other_id || get_post_status($other_id) !== 'publish') {
+        return;
+    }
+    $back = get_post_meta($other_id, $german ? 'ica_alt_de' : 'ica_alt_en', true);
+    if (untrailingslashit((string) $back) !== untrailingslashit($self)) {
+        return;
+    }
+    $en = $german ? $other : $self;
+    $de = $german ? $self : $other;
     printf("<link rel=\"alternate\" hreflang=\"en\" href=\"%s\" />\n", esc_url($en));
     printf("<link rel=\"alternate\" hreflang=\"de\" href=\"%s\" />\n", esc_url($de));
     printf("<link rel=\"alternate\" hreflang=\"x-default\" href=\"%s\" />\n", esc_url($en));
