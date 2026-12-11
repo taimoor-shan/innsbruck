@@ -105,12 +105,24 @@ function ica_schema_unit_nodes($post) {
                 'minPrice'      => (float) $price,
                 'priceCurrency' => 'EUR',
                 'unitCode'      => 'MON',
-                'description'   => 'From this amount per month for a long-term lease, utilities included, fully furnished.',
+                'description'   => ica_schema_price_description($id),
             ),
             'offeredBy'          => array('@id' => home_url('/#organization')),
         );
     }
     return $nodes;
+}
+
+/**
+ * Price description for a unit's lease offer. Uses the unit's price_note
+ * (e.g. "Plus utilities (approx. €300/month), fully furnished") when set.
+ */
+function ica_schema_price_description($id) {
+    $note = trim((string) get_post_meta($id, 'price_note', true));
+    if ($note === '') {
+        $note = 'Utilities included, fully furnished';
+    }
+    return 'Monthly rent for a long-term lease. ' . rtrim($note, '.') . '.';
 }
 
 function ica_schema_building_node($units) {

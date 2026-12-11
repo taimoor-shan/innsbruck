@@ -13,6 +13,10 @@ $post_id = get_the_ID();
 
 // ACF Fields
 $price = get_field('property_price', $post_id);
+$price_note = get_post_meta($post_id, 'price_note', true);
+if (!$price_note) {
+    $price_note = 'Utilities included, fully furnished';
+}
 $address = get_field('property_address', $post_id);
 $city_state = get_field('property_city_state', $post_id);
 $size = get_field('size', $post_id);
@@ -255,6 +259,7 @@ $carousel_id = 'property-hero-' . $post_id;
                             <span class="text-2xl md:text-3xl font-bold text-dark whitespace-nowrap" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
                                 <span itemprop="price" content="<?php echo esc_attr($price); ?>">€<?php echo number_format((float) $price, 0, ',', '.'); ?></span>
                                 <meta itemprop="priceCurrency" content="EUR">
+                                <span class="block text-xs text-gray font-medium whitespace-normal">per month · <?php echo esc_html($price_note); ?></span>
                             </span>
                         <?php endif; ?>
                     </div>
