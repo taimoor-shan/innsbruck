@@ -331,6 +331,16 @@ class TailPress_ACF
                     ),
                 ),
                 array(
+                    'key' => 'field_price_note',
+                    'label' => 'Price note',
+                    'name' => 'price_note',
+                    'type' => 'text',
+                    'instructions' => 'Shown under the price, e.g. "Plus utilities (approx. €300/month), fully furnished". Leave empty for "Utilities included, fully furnished".',
+                    'wrapper' => array(
+                        'width' => '50',
+                    ),
+                ),
+                array(
                     'key' => 'field_property_address',
                     'label' => 'Street Address',
                     'name' => 'property_address',

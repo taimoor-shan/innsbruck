@@ -13,7 +13,7 @@ add_action('wp_loaded', function () {
     $lines = array();
     $lines[] = '# Innsbruck City Apartments';
     $lines[] = '';
-    $lines[] = '> Fully furnished apartments for LONG-TERM LEASE in one historic building at Heiliggeiststrasse 2, 6020 Innsbruck, Austria, rented directly by the owner (no agent commission). From EUR 2,500 per month, utilities included. The apartments are NOT for sale and this is NOT a holiday or short-stay rental. No lift, no pets.';
+    $lines[] = '> Fully furnished apartments for LONG-TERM LEASE in one historic building at Heiliggeiststrasse 2, 6020 Innsbruck, Austria, rented directly by the owner (no agent commission). Premium two-bedroom apartments EUR 1,900 per month plus utilities (approx. EUR 300 per month); luxury suites from EUR 2,500 per month, utilities included. The apartments are NOT for sale and this is NOT a holiday or short-stay rental. No lift, no pets.';
     $lines[] = '';
     $lines[] = 'Location: a few minutes on foot from Innsbruck Hauptbahnhof (main station), about 10-15 minutes on foot from Maria-Theresien-Strasse and the old town.';
     $lines[] = 'Typical tenants: professionals, researchers, doctors and academics relocating to Innsbruck, remote workers, families, and employers housing staff.';

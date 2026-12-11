@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: ICA SEO Redirects
- * Description: Redirects for retired or changed URLs, and language tags for the German section (/de/).
- * Version: 1.1.0
+ * Description: Redirects for retired or changed URLs, 410 for removed pages, and language tags for the German section (/de/).
+ * Version: 1.3.0
  * Author: Innsbruck City Apartments
  */
 
@@ -24,8 +24,17 @@ function ica_seo_redirect_map() {
         // Sales-oriented posts retired when the site became lease-only.
         'property-purchase-costs-austria'                => '/renting-apartment-innsbruck-long-term/',
         'renting-vs-buying-innsbruck'                    => '/renting-apartment-innsbruck-long-term/',
-        'can-foreigners-buy-property-in-innsbruck-tyrol' => '/renting-apartment-innsbruck-long-term/',
-        'innsbruck-property-investment-2026'             => '/renting-apartment-innsbruck-long-term/',
+    ];
+}
+
+/**
+ * Retired paths that answer 410 Gone, so search engines drop them instead of
+ * sending buy/invest searchers to a rental page.
+ */
+function ica_seo_gone_paths() {
+    return [
+        'can-foreigners-buy-property-in-innsbruck-tyrol',
+        'innsbruck-property-investment-2026',
     ];
 }
 
@@ -36,6 +45,16 @@ add_action('template_redirect', function () {
     }
     $uri  = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
     $path = trim((string) wp_parse_url($uri, PHP_URL_PATH), '/');
+    if ($path !== '' && in_array($path, ica_seo_gone_paths(), true)) {
+        status_header(410);
+        nocache_headers();
+        header('X-Robots-Tag: noindex', true);
+        $template = get_404_template();
+        if ($template) {
+            include $template;
+        }
+        exit;
+    }
     $map  = ica_seo_redirect_map();
     if ($path !== '' && isset($map[$path])) {
         wp_safe_redirect(home_url($map[$path]), 301);
