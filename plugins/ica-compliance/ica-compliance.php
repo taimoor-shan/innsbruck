@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ICA Compliance and Forms
  * Description: Enquiry-form wording, privacy notice, honeypot anti-spam and legal-page helpers for Innsbruck City Apartments.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: Innsbruck City Apartments
  */
 
@@ -40,7 +40,7 @@ add_filter('wpcf7_contact_form_properties', function ($properties) {
                 ? '<p class="mt-4 text-sm text-gray-600">We use your details only to reply to your enquiry. See our <a href="' . esc_url($privacy) . '">privacy policy</a>.</p>'
                 : '';
             $extras = '<div class="ica-extras">'
-                . '<div style="position:absolute;left:-9999px;height:0;overflow:hidden" aria-hidden="true"><label>Leave this field empty <input type="text" name="ica_website" value="" tabindex="-1" autocomplete="off"></label></div>'
+                . '<div class="ica-hp" style="display:none" hidden aria-hidden="true"><label>Leave this field empty <input type="text" name="ica_website" value="" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>'
                 . $notice . '</div>';
             $form = preg_replace('/(<div class="mt-6">\s*\[submit)/', $extras . '$1', $form, 1);
         }
