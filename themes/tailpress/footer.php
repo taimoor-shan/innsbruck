@@ -117,13 +117,12 @@
         }
         ?>
         <div class="border-t text-center mt-12 border-[rgb(107,_114,_128)] pt-8 pr-0 pb-0 pl-0">
-            <?php if ($legal_links): ?>
-                <p class="text-center text-[14px] leading-[20px] mb-4">
-                    <?php $i = 0; foreach ($legal_links as $label => $url): ?>
-                        <?php echo $i++ ? ' &middot; ' : ''; ?><a href="<?php echo esc_url($url); ?>" class="text-inherit no-underline hover:text-primary transition-colors"><?php echo esc_html($label); ?></a>
-                    <?php endforeach; ?>
-                </p>
-            <?php endif; ?>
+            <p class="text-center text-[14px] leading-[20px] mb-4">
+                <?php $i = 0; foreach ($legal_links as $label => $url): ?>
+                    <?php echo $i++ ? ' &middot; ' : ''; ?><a href="<?php echo esc_url($url); ?>" class="text-inherit no-underline hover:text-primary transition-colors"><?php echo esc_html($label); ?></a>
+                <?php endforeach; ?>
+                <?php echo $i ? ' &middot; ' : ''; ?><a href="#cookie-settings" role="button" class="cky-banner-element text-inherit no-underline hover:text-primary transition-colors" data-ica-cookie-settings>Cookie settings</a>
+            </p>
             <p class="text-center text-[rgb(107,_114,_128)] text-[14px] leading-[20px] mb-0">&copy; <?php echo date('Y'); ?>
                 <?= bloginfo('name') ?>. All rights reserved.</p>
         </div>
@@ -133,6 +132,19 @@
 </div>
 
 <?php wp_footer(); ?>
+<script>
+// "Cookie settings" reopens the CookieYes consent banner. Once the banner is loaded CookieYes
+// handles clicks on .cky-banner-element itself; this only stops the jump to #cookie-settings
+// and covers the case where the banner has not attached yet.
+document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-ica-cookie-settings]')) return;
+    e.preventDefault();
+    var cky = window.cookieyes && window.cookieyes._ckyStore;
+    if ((!cky || !cky._bannerAttached) && typeof window.revisitCkyConsent === 'function') {
+        window.revisitCkyConsent();
+    }
+});
+</script>
 </body>
 
 </html>
