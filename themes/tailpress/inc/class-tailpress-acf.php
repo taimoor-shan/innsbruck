@@ -341,6 +341,36 @@ class TailPress_ACF
                     ),
                 ),
                 array(
+                    'key' => 'field_energy_hwb',
+                    'label' => 'Energy certificate: HWB',
+                    'name' => 'energy_hwb',
+                    'type' => 'text',
+                    'instructions' => 'Value only, copied from the certificate, in kWh/m²a.',
+                    'wrapper' => array(
+                        'width' => '33',
+                    ),
+                ),
+                array(
+                    'key' => 'field_energy_fgee',
+                    'label' => 'Energy certificate: fGEE',
+                    'name' => 'energy_fgee',
+                    'type' => 'text',
+                    'instructions' => 'Value only, copied from the certificate.',
+                    'wrapper' => array(
+                        'width' => '33',
+                    ),
+                ),
+                array(
+                    'key' => 'field_energy_class',
+                    'label' => 'Energy certificate: class',
+                    'name' => 'energy_class',
+                    'type' => 'text',
+                    'instructions' => 'Letter from the certificate. The energy line shows once HWB and fGEE are filled in.',
+                    'wrapper' => array(
+                        'width' => '33',
+                    ),
+                ),
+                array(
                     'key' => 'field_property_address',
                     'label' => 'Street Address',
                     'name' => 'property_address',

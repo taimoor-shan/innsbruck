@@ -310,6 +310,18 @@ $carousel_id = 'property-hero-' . $post_id;
                     <?php endforeach; ?>
                 </div>
 
+                <!-- Energy certificate (EAVG § 3: HWB and fGEE belong in rental ads) -->
+                <?php
+                $energy_hwb = trim((string) get_post_meta($post_id, 'energy_hwb', true));
+                $energy_fgee = trim((string) get_post_meta($post_id, 'energy_fgee', true));
+                $energy_class = trim((string) get_post_meta($post_id, 'energy_class', true));
+                ?>
+                <?php if ($energy_hwb !== '' && $energy_fgee !== ''): ?>
+                    <p class="mb-8 md:mb-10 text-sm text-gray">
+                        Energy certificate: HWB <?php echo esc_html($energy_hwb); ?> kWh/m²a, fGEE <?php echo esc_html($energy_fgee); ?><?php if ($energy_class !== ''): ?>, class <?php echo esc_html($energy_class); ?><?php endif; ?>
+                    </p>
+                <?php endif; ?>
+
                 <!-- Description -->
                 <div class="mb-8 md:mb-10">
                    
