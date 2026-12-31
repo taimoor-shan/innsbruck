@@ -37,7 +37,7 @@
 
                     <!-- Mobile Menu Button -->
                     <button @click="open = ! open" class="md:hidden text-white p-2"
-                        aria-label="Toggle menu" :aria-expanded="open" aria-controls="mobile-menu">
+                        aria-label="<?php echo esc_attr(tailpress_t('Toggle menu')); ?>" :aria-expanded="open" aria-controls="mobile-menu">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1"
                             stroke="currentColor" class="size-10">
                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -57,8 +57,8 @@
                         ]);
                         ?>
                         <?php get_template_part('template-parts/components/button', null, [
-                            'href' => home_url('/contact-us/'),
-                            'text' => 'Enquire now',
+                            'href' => tailpress_enquiry_url(),
+                            'text' => tailpress_t('Enquire now'),
                             'style' => 'primary-solid',
                             'class' => 'ml-[32px] text-sm border-primary text-white uppercase px-4',
                         ]); ?>
@@ -82,8 +82,8 @@
                         ]);
                         ?>
                         <?php get_template_part('template-parts/components/button', null, [
-                            'href' => home_url('/contact-us/'),
-                            'text' => 'Enquire now',
+                            'href' => tailpress_enquiry_url(),
+                            'text' => tailpress_t('Enquire now'),
                             'style' => 'white-solid',
                             'class' => 'w-full d-block',
                         ]); ?>
