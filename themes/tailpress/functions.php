@@ -319,6 +319,48 @@ function tailpress_enquiry_url()
 }
 
 /**
+ * True on German pages.
+ */
+function tailpress_is_german()
+{
+    return function_exists('ica_seo_is_german') && ica_seo_is_german();
+}
+
+/**
+ * URL in the language of the current page for the path of an English page.
+ */
+function tailpress_url($path)
+{
+    return function_exists('ica_url') ? ica_url($path) : home_url($path);
+}
+
+/**
+ * German landing pages (furnished, students, companies).
+ */
+function tailpress_is_landing_page()
+{
+    return is_page(['moeblierte-wohnung-innsbruck', 'studentenwohnung-innsbruck', 'firmenwohnung-innsbruck']);
+}
+
+/**
+ * Price as it is written in the language of the page: €1,900 or € 1.900.
+ */
+function tailpress_price($price)
+{
+    return tailpress_is_german()
+        ? '€ ' . number_format((float) $price, 0, ',', '.')
+        : '€' . number_format((float) $price, 0, '.', ',');
+}
+
+/**
+ * English slug of a property type, whatever the language of the page.
+ */
+function tailpress_property_type_key($term)
+{
+    return function_exists('ica_property_type_key') ? ica_property_type_key($term) : $term->slug;
+}
+
+/**
  * Add Tailwind classes to menu items
  */
 function tailpress_nav_menu_add_li_class($classes, $item, $args, $depth)

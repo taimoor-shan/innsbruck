@@ -15,7 +15,7 @@ $post_id = get_the_ID();
 $price = get_field('property_price', $post_id);
 $price_note = get_post_meta($post_id, 'price_note', true);
 if (!$price_note) {
-    $price_note = 'Utilities included, fully furnished';
+    $price_note = tailpress_t('Utilities included, fully furnished');
 }
 $address = get_field('property_address', $post_id);
 $city_state = get_field('property_city_state', $post_id);
@@ -95,7 +95,7 @@ $carousel_id = 'property-hero-' . $post_id;
                         <?php if (!empty($status_terms) && !is_wp_error($status_terms)):
                             foreach ($status_terms as $term): ?>
                                 <span class="bg-dark px-3 py-1 rounded-full text-sm font-semibold text-white">
-                                    <?php echo esc_html($term->name); ?>
+                                    <?php echo esc_html(tailpress_t($term->name)); ?>
                                 </span>
                         <?php endforeach;
                         endif; ?>
@@ -207,7 +207,7 @@ $carousel_id = 'property-hero-' . $post_id;
                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                                 <?php if ($total_images > 3): ?>
                                     <div class="absolute bottom-3 right-4 rounded-full bg-dark px-4 py-1 lh-1">
-                                        <span class="text-white text-base font-medium">More +<?php echo $total_images - 3; ?></span>
+                                        <span class="text-white text-base font-medium"><?php echo esc_html(tailpress_t('More')); ?> +<?php echo $total_images - 3; ?></span>
                                     </div>
                                 <?php endif; ?>
                             </a>
@@ -257,9 +257,9 @@ $carousel_id = 'property-hero-' . $post_id;
                         </div>
                         <?php if ($price): ?>
                             <span class="text-2xl md:text-3xl font-bold text-dark whitespace-nowrap" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-                                <span itemprop="price" content="<?php echo esc_attr($price); ?>">€<?php echo number_format((float) $price, 0, ',', '.'); ?></span>
+                                <span itemprop="price" content="<?php echo esc_attr($price); ?>"><?php echo esc_html(tailpress_is_german() ? tailpress_price($price) : '€' . number_format((float) $price, 0, ',', '.')); ?></span>
                                 <meta itemprop="priceCurrency" content="EUR">
-                                <span class="block text-xs text-gray font-medium whitespace-normal">per month · <?php echo esc_html($price_note); ?></span>
+                                <span class="block text-xs text-gray font-medium whitespace-normal"><?php echo esc_html(tailpress_t('per month')); ?> · <?php echo esc_html($price_note); ?></span>
                             </span>
                         <?php endif; ?>
                     </div>
@@ -277,13 +277,13 @@ $carousel_id = 'property-hero-' . $post_id;
                     ],
                     [
                         'value' => $bedrooms,
-                        'label' => 'Bedrooms',
+                        'label' => tailpress_t('Bedrooms'),
                         'icon' => '
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bed-double-icon lucide-bed-double"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg>'
                     ],
                     [
                         'value' => $bathrooms,
-                        'label' => 'Bathrooms',
+                        'label' => tailpress_t('Bathrooms'),
                         'icon' => '
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bath-icon lucide-bath"><path d="M10 4 8 6"/><path d="M17 19v2"/><path d="M2 12h20"/><path d="M7 19v2"/><path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>'
                     ]
@@ -318,7 +318,7 @@ $carousel_id = 'property-hero-' . $post_id;
                 ?>
                 <?php if ($energy_hwb !== '' && $energy_fgee !== ''): ?>
                     <p class="mb-8 md:mb-10 text-sm text-gray">
-                        Energy certificate: HWB <?php echo esc_html($energy_hwb); ?> kWh/m²a, fGEE <?php echo esc_html($energy_fgee); ?><?php if ($energy_class !== ''): ?>, class <?php echo esc_html($energy_class); ?><?php endif; ?>
+                        <?php echo esc_html(tailpress_t('Energy certificate:')); ?> HWB <?php echo esc_html($energy_hwb); ?> kWh/m²a, fGEE <?php echo esc_html($energy_fgee); ?><?php if ($energy_class !== ''): ?>, <?php echo esc_html(tailpress_t('class')); ?> <?php echo esc_html($energy_class); ?><?php endif; ?>
                     </p>
                 <?php endif; ?>
 
@@ -333,11 +333,11 @@ $carousel_id = 'property-hero-' . $post_id;
                 <!-- Layout Plan -->
                 <?php if ($layout_image): ?>
                     <div class="mb-8 md:mb-10 max-w-xl">
-                        <h2 class="text-xl md:text-2xl font-bold text-dark mb-4">Layout Plan</h2>
+                        <h2 class="text-xl md:text-2xl font-bold text-dark mb-4"><?php echo esc_html(tailpress_t('Layout Plan')); ?></h2>
                         <a href="<?php echo esc_url($layout_image); ?>" data-fancybox="layout-plan"
-                            data-caption="Layout Plan"
+                            data-caption="<?php echo esc_attr(tailpress_t('Layout Plan')); ?>"
                             class="block rounded-lg border border-gray/10 overflow-hidden relative transition-shadow duration-300 hover:shadow-lg">
-                            <img src="<?php echo esc_url($layout_image); ?>" alt="<?php echo esc_attr(sprintf(__('Layout Plan for %s', 'tailpress'), get_the_title())); ?>" class="w-full h-auto block">
+                            <img src="<?php echo esc_url($layout_image); ?>" alt="<?php echo esc_attr(sprintf(tailpress_t('Layout Plan for %s'), get_the_title())); ?>" class="w-full h-auto block">
                         </a>
                     </div>
                 <?php endif; ?>
@@ -350,7 +350,7 @@ $carousel_id = 'property-hero-' . $post_id;
                     $map_title = esc_js(get_the_title());
                     ?>
                     <div class="mb-8 md:mb-10">
-                        <h2 class="text-xl md:text-2xl font-bold text-dark mb-4">Points of Interest</h2>
+                        <h2 class="text-xl md:text-2xl font-bold text-dark mb-4"><?php echo esc_html(tailpress_t('Points of Interest')); ?></h2>
                         <?php if ($location_string): ?>
                             <p class="text-gray mb-4 flex items-center gap-1.5">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -369,7 +369,7 @@ $carousel_id = 'property-hero-' . $post_id;
                             data-lng="<?php echo $map_lng; ?>"
                             data-title="<?php echo $map_title; ?>">
                             <div class="flex items-center justify-center h-full bg-gray-50 text-gray-400 text-sm">
-                                Loading map&hellip;
+                                <?php echo esc_html(tailpress_t('Loading map')); ?>&hellip;
                             </div>
                         </div>
                     </div>
@@ -385,8 +385,8 @@ $carousel_id = 'property-hero-' . $post_id;
 
                     <!-- Contact Form Card -->
                     <div class="rounded-lg bg-primary/20 p-6 border border-black" style="padding-bottom: 0;">
-                        <h3 class="text-xl lg:text-[26px] font-semibold text-dark mb-1">Interested in this property?</h3>
-                        <p class="text-dark text-sm mb-6">Fill out the form and we'll get back to you shortly.</p>
+                        <h3 class="text-xl lg:text-[26px] font-semibold text-dark mb-1"><?php echo esc_html(tailpress_t('Interested in this property?')); ?></h3>
+                        <p class="text-dark text-sm mb-6"><?php echo esc_html(tailpress_t("Fill out the form and we'll get back to you shortly.")); ?></p>
 
                         <?php echo do_shortcode('[contact-form-7 id="1072181" title="Single Property"]'); ?>
                         <!--
@@ -423,8 +423,8 @@ $carousel_id = 'property-hero-' . $post_id;
                     <!-- Document Download -->
                     <?php if ($document): ?>
                         <div class="rounded-lg border border-gray/10 bg-white shadow-sm p-6">
-                            <h3 class="text-lg font-bold text-dark mb-2">Property Document</h3>
-                            <p class="text-gray text-sm mb-4">Download the detailed property brochure or floor plan.</p>
+                            <h3 class="text-lg font-bold text-dark mb-2"><?php echo esc_html(tailpress_t('Property Document')); ?></h3>
+                            <p class="text-gray text-sm mb-4"><?php echo esc_html(tailpress_t('Download the detailed property brochure or floor plan.')); ?></p>
                             <a href="<?php echo esc_url($document); ?>" target="_blank" rel="noopener noreferrer"
                                 class="w-full inline-flex items-center justify-center font-medium text-center whitespace-nowrap h-10 border border-gray/100 bg-white text-sm gap-2 leading-5 px-4 py-2 rounded-md text-dark hover:bg-gray/5 transition-colors cursor-pointer no-underline">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -432,7 +432,7 @@ $carousel_id = 'property-hero-' . $post_id;
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                                 </svg>
-                                Investment Brochure
+                                <?php echo esc_html(tailpress_t('Brochure')); ?>
                             </a>
                         </div>
                     <?php endif; ?>
@@ -587,7 +587,7 @@ $carousel_id = 'property-hero-' . $post_id;
             var propertyInfo = new google.maps.InfoWindow({
                 content: '<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:4px 0;">' +
                     '<strong style="font-size:14px;color:#1a1a1a;">' + mapTitle + '</strong>' +
-                    '<br><span style="font-size:12px;color:#888;">Your location</span></div>'
+                    '<br><span style="font-size:12px;color:#888;"><?php echo esc_js(tailpress_t('Your location')); ?></span></div>'
             });
 
             propertyMarker.addListener('click', function() {
@@ -702,7 +702,7 @@ $carousel_id = 'property-hero-' . $post_id;
                         '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place.name) +
                         '&query_place_id=' + place.place_id +
                         '" target="_blank" rel="noopener noreferrer" ' +
-                        'style="display:inline-block;margin-top:6px;font-size:12px;color:#2563eb;text-decoration:none;">Open in Google Maps ↗</a>' +
+                        'style="display:inline-block;margin-top:6px;font-size:12px;color:#2563eb;text-decoration:none;"><?php echo esc_js(tailpress_t('Open in Google Maps')); ?> ↗</a>' +
                         '</div>';
 
                     marker.addListener('click', (function(c, m) {

@@ -9,6 +9,13 @@
  */
 
 get_header();
+
+// German landing pages get the look of the main pages instead of the plain text page.
+if (tailpress_is_landing_page()) {
+    get_template_part('template-parts/content', 'landing');
+    get_footer();
+    return;
+}
 ?>
 <!-- template: page.php -->
 <section class="ica-legal-page bg-white pt-32 pb-16 md:pt-40 md:pb-24" style="padding-top:9rem">

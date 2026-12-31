@@ -12,7 +12,7 @@ $title = get_the_title($post_id);
 $price = get_field('property_price', $post_id);
 $price_note = get_post_meta($post_id, 'price_note', true);
 if (!$price_note) {
-    $price_note = 'Utilities included, fully furnished';
+    $price_note = tailpress_t('Utilities included, fully furnished');
 }
 $size = get_field('size', $post_id);
 $bedrooms = get_field('bedrooms', $post_id);
@@ -40,7 +40,7 @@ if ($floor_plan) {
 // Get Terms for Badge
 $type = get_the_terms($post_id, 'property_type');
 $badge_label = !empty($type) ? $type[0]->name : '';
-$badge_slug  = !empty($type) ? $type[0]->slug : '';
+$badge_slug  = !empty($type) ? tailpress_property_type_key($type[0]) : '';
 // Get Terms for Badge
 $status = get_the_terms($post_id, 'property_status');
 $status_label = !empty($status) ? $status[0]->name : '';
@@ -106,7 +106,7 @@ $carousel_id = 'carousel-' . $post_id;
                     <?php foreach ($gallery as $i => $image_url): ?>
                         <div class="swiper-slide">
                             <div class="oi-aspect sixteen-nine">
-                                <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr($title . ' – photo ' . ($i + 1)); ?>"
+                                <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr($title . ' – ' . tailpress_t('photo') . ' ' . ($i + 1)); ?>"
                                     <?php echo $i > 0 ? 'loading="lazy"' : ''; ?>
                                     class="oi-aspect-img<?php echo $is_sold ? ' grayscale' : ''; ?>">
                             </div>
@@ -117,7 +117,7 @@ $carousel_id = 'carousel-' . $post_id;
                 <div class="flex items-center gap-2 absolute bottom-4 right-4 z-10">
                     <button type="button"
                         class="card-prev w-8 h-8 bg-white/80 text-dark rounded-full flex items-center justify-center hover:bg-white transition-colors cursor-pointer border-0"
-                        aria-label="Previous image">
+                        aria-label="<?php echo esc_attr(tailpress_t('Previous image')); ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                             stroke="currentColor" class="w-4 h-4" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -125,7 +125,7 @@ $carousel_id = 'carousel-' . $post_id;
                     </button>
                     <button type="button"
                         class="card-next w-8 h-8 bg-white/80 text-dark rounded-full flex items-center justify-center hover:bg-white transition-colors cursor-pointer border-0"
-                        aria-label="Next image">
+                        aria-label="<?php echo esc_attr(tailpress_t('Next image')); ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                             stroke="currentColor" class="w-4 h-4" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -149,11 +149,11 @@ $carousel_id = 'carousel-' . $post_id;
             </h3>
             <?php if ($is_sold): ?>
                 <span class="text-primary text-lg md:text-xl font-bold">
-                    <span class="text-sm md:text-base font-medium">No longer available</span>
+                    <span class="text-sm md:text-base font-medium"><?php echo esc_html(tailpress_t('No longer available')); ?></span>
                 </span>
             <?php elseif ($price): ?>
                 <span class="text-primary text-lg md:text-xl font-bold" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-                    <span class="text-sm md:text-base font-medium">From </span><span itemprop="price" content="<?php echo esc_attr($price); ?>">€<?php echo number_format((float) $price, 0, '.', ','); ?></span><span class="text-sm md:text-base font-medium"> / month</span>
+                    <span class="text-sm md:text-base font-medium"><?php echo esc_html(tailpress_t('From')); ?> </span><span itemprop="price" content="<?php echo esc_attr($price); ?>"><?php echo esc_html(tailpress_price($price)); ?></span><span class="text-sm md:text-base font-medium"> / <?php echo esc_html(tailpress_t('month')); ?></span>
                     <meta itemprop="priceCurrency" content="EUR">
                 </span>
                 <span class="block w-full text-xs text-gray"><?php echo esc_html($price_note); ?></span>
@@ -165,7 +165,7 @@ $carousel_id = 'carousel-' . $post_id;
         <div class="space-y-1.5 md:space-y-2 mb-4 md:mb-6 text-sm md:text-base grow">
             <?php if ($size): ?>
                 <div class="flex justify-between border-b border-gray/10 pb-1">
-                    <span class="text-gray">Size:</span>
+                    <span class="text-gray"><?php echo esc_html(tailpress_t('Size:')); ?></span>
                     <span class="font-semibold">
                         <?php echo esc_html($size); ?> m²
                     </span>
@@ -174,7 +174,7 @@ $carousel_id = 'carousel-' . $post_id;
 
             <?php if ($bedrooms): ?>
                 <div class="flex justify-between border-b border-gray/10 pb-1">
-                    <span class="text-gray">Bedrooms:</span>
+                    <span class="text-gray"><?php echo esc_html(tailpress_t('Bedrooms:')); ?></span>
                     <span class="font-semibold">
                         <?php echo esc_html($bedrooms); ?>
                     </span>
@@ -183,7 +183,7 @@ $carousel_id = 'carousel-' . $post_id;
 
             <?php if ($bathrooms): ?>
                 <div class="flex justify-between border-b border-gray/10 pb-1">
-                    <span class="text-gray">Bathrooms:</span>
+                    <span class="text-gray"><?php echo esc_html(tailpress_t('Bathrooms:')); ?></span>
                     <span class="font-semibold">
                         <?php echo esc_html($bathrooms); ?>
                     </span>
@@ -192,28 +192,28 @@ $carousel_id = 'carousel-' . $post_id;
 
             <?php if ($balcony): ?>
                 <div class="flex justify-between border-b border-gray/10 pb-1">
-                    <span class="text-gray">Balcony:</span>
+                    <span class="text-gray"><?php echo esc_html(tailpress_t('Balcony:')); ?></span>
                     <span class="font-semibold">✓</span>
                 </div>
             <?php endif; ?>
 
             <?php if ($jacuzzi): ?>
                 <div class="flex justify-between border-b border-gray/10 pb-1">
-                    <span class="text-gray">Jacuzzi:</span>
+                    <span class="text-gray"><?php echo esc_html(tailpress_t('Jacuzzi:')); ?></span>
                     <span class="font-semibold">✓</span>
                 </div>
             <?php endif; ?>
 
             <?php if ($energy_hwb !== '' && $energy_hwb !== false): ?>
                 <div class="flex justify-between border-b border-gray/10 pb-1">
-                    <span class="text-gray">Heating demand (HWB):</span>
+                    <span class="text-gray"><?php echo esc_html(tailpress_t('Heating demand (HWB):')); ?></span>
                     <span class="font-semibold"><?php echo esc_html($energy_hwb); ?> kWh/m²a</span>
                 </div>
             <?php endif; ?>
 
             <?php if ($energy_fgee !== '' && $energy_fgee !== false): ?>
                 <div class="flex justify-between border-b border-gray/10 pb-1">
-                    <span class="text-gray">Energy efficiency (fGEE):</span>
+                    <span class="text-gray"><?php echo esc_html(tailpress_t('Energy efficiency (fGEE):')); ?></span>
                     <span class="font-semibold"><?php echo esc_html($energy_fgee); ?></span>
                 </div>
             <?php endif; ?>
@@ -222,8 +222,8 @@ $carousel_id = 'carousel-' . $post_id;
         <!-- Buttons -->
         <div class="flex gap-2 md:gap-3 mt-auto">
             <?php get_template_part('template-parts/components/button', null, [
-                'href' => home_url('/contact-us/'),
-                'text' => 'Enquire now',
+                'href' => tailpress_enquiry_url(),
+                'text' => tailpress_t('Enquire now'),
                 'class' => 'flex-1 text-xs md:text-sm',
                 'style' => 'dark-solid'
             ]); ?>
@@ -231,7 +231,7 @@ $carousel_id = 'carousel-' . $post_id;
             <?php if (!$is_sold): ?>
                 <?php get_template_part('template-parts/components/button', null, [
                     'href' => get_permalink($post_id),
-                    'text' => 'View Apartment',
+                    'text' => tailpress_t('View Apartment'),
                     'style' => 'outline',
                     'class' => 'flex-1 text-xs md:text-sm',
                 ]); ?>
@@ -249,7 +249,7 @@ $carousel_id = 'carousel-' . $post_id;
             <div class="bg-white rounded-lg shadow-lg overflow-hidden relative">
                 <button type="button" class="absolute top-4 right-4 p-2 rounded-full bg-gray/10 hover:bg-gray/20 transition-colors"
                     onclick="window.closeModal('modal-<?php echo $post_id; ?>')"
-                    aria-label="<?php echo esc_attr(sprintf(__('Close layout modal for %s', 'tailpress'), $title)); ?>">
+                    aria-label="<?php echo esc_attr(sprintf(tailpress_t('Close layout modal for %s'), $title)); ?>">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                         class="w-5 h-5">
@@ -259,9 +259,9 @@ $carousel_id = 'carousel-' . $post_id;
                 </button>
                 <div class="p-6">
                     <h3 class="text-xl font-bold mb-4">
-                        <?php echo esc_html($title); ?> - Layout
+                        <?php echo esc_html($title); ?> - <?php echo esc_html(tailpress_t('Layout')); ?>
                     </h3>
-                    <img src="<?php echo esc_url($floor_plan_url); ?>" alt="<?php echo esc_attr(sprintf(__('Floor Plan for %s', 'tailpress'), $title)); ?>"
+                    <img src="<?php echo esc_url($floor_plan_url); ?>" alt="<?php echo esc_attr(sprintf(tailpress_t('Floor Plan for %s'), $title)); ?>"
                         loading="lazy" class="w-full h-auto rounded-md border border-gray/20">
                 </div>
             </div>

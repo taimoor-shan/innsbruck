@@ -101,3 +101,17 @@
     @apply list-decimal list-inside mb-4;
   }
 }
+/* German landing pages (template-parts/content-landing.php): readable tables, also on phones */
+.ica-landing table {
+    display: block;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    border-collapse: collapse;
+}
+.ica-landing th,
+.ica-landing td {
+    padding: 0.625rem 1rem 0.625rem 0;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    vertical-align: top;
+}

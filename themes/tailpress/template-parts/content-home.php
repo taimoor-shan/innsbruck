@@ -16,13 +16,13 @@ $featured_image = get_the_post_thumbnail_url(get_the_ID(), 'full') ?: 'https://s
 ob_start();
 ?>
 <?php get_template_part('template-parts/components/button', null, [
-    'href' => home_url('/property_type/luxury/'),
-    'text' => 'Luxury Apartments',
+    'href' => tailpress_url('/property_type/luxury/'),
+    'text' => tailpress_t('Luxury Apartments'),
     'style' => 'primary'
 ]); ?>
 <?php get_template_part('template-parts/components/button', null, [
-    'href' => home_url('/property_type/premium/'),
-    'text' => 'Premium Apartments',
+    'href' => tailpress_url('/property_type/premium/'),
+    'text' => tailpress_t('Premium Apartments'),
     'style' => 'white-solid',
     'class' => '' // Extra styling to match previous look
 ]); ?>
@@ -77,8 +77,8 @@ get_template_part('template-parts/components/hero', null, [
                 foreach ($demo_benefits as $benefit) {
                     get_template_part('template-parts/components/card-benefit', null, array(
                         'icon' => $benefit['icon'],
-                        'title' => $benefit['title'],
-                        'description' => $benefit['desc']
+                        'title' => tailpress_t($benefit['title']),
+                        'description' => tailpress_t($benefit['desc'])
                     ));
                 }
             endif;
@@ -126,8 +126,8 @@ get_template_part('template-parts/components/hero', null, [
             </div>
             <div class="hidden lg:block">
                 <?php get_template_part('template-parts/components/button', null, [
-                    'href' => home_url('/apartments/'),
-                    'text' => 'View All',
+                    'href' => tailpress_url('/apartments/'),
+                    'text' => tailpress_t('View All'),
                     'style' => 'outline',
                 ]); ?>
             </div>
@@ -142,8 +142,8 @@ get_template_part('template-parts/components/hero', null, [
         ?>
  <div class="lg:hidden mt-12 mx-auto flex justify-center">
                 <?php get_template_part('template-parts/components/button', null, [
-                    'href' => home_url('/apartments/'),
-                    'text' => 'View All',
+                    'href' => tailpress_url('/apartments/'),
+                    'text' => tailpress_t('View All'),
                     'style' => 'outline',
                 ]); ?>
             </div>
@@ -161,12 +161,22 @@ $home_guides = [
     ['url' => '/living-near-innsbruck-main-station/', 'title' => 'Living near Innsbruck main station', 'desc' => 'Connections, walking times and everyday life around Heiliggeiststrasse.'],
     ['url' => '/day-trips-from-innsbruck/', 'title' => 'Day trips from Innsbruck', 'desc' => 'Lakes, glaciers, old towns and Italy, all within easy reach.'],
 ];
+$home_guides_title = 'Guides to living in Innsbruck';
+if (tailpress_is_german()) {
+    // The guides are in English only, so the German home page links to the German pages instead.
+    $home_guides_title = 'Die passende Wohnung in Innsbruck';
+    $home_guides = [
+        ['url' => '/de/moeblierte-wohnung-innsbruck/', 'title' => 'Möblierte Wohnung', 'desc' => 'Einziehen ohne Möbelkauf: Was in unseren Wohnungen bereitsteht und was sie kosten.'],
+        ['url' => '/de/studentenwohnung-innsbruck/', 'title' => 'Studentenwohnung', 'desc' => 'Zu zweit in einer möblierten Wohnung statt im WG-Zimmer.'],
+        ['url' => '/de/firmenwohnung-innsbruck/', 'title' => 'Firmenwohnung', 'desc' => 'Für Unternehmen, die neue Mitarbeitende in Innsbruck unterbringen.'],
+    ];
+}
 ?>
 <section class="bg-white py-12 lg:py-20">
     <div class="ml-auto mr-auto w-full pt-0 pr-4 pb-0 pl-4 container">
         <div class="flex flex-wrap justify-between items-end gap-6 mb-10">
-            <h2 class="mb-0 text-3xl md:text-[36px] leading-[40px] max-w-xl">Guides to living in Innsbruck</h2>
-            <?php get_template_part('template-parts/components/button', null, [
+            <h2 class="mb-0 text-3xl md:text-[36px] leading-[40px] max-w-xl"><?php echo esc_html($home_guides_title); ?></h2>
+            <?php if (!tailpress_is_german()) get_template_part('template-parts/components/button', null, [
                 'href' => home_url('/blog/'),
                 'text' => 'All guides',
                 'style' => 'outline',
@@ -195,8 +205,8 @@ $home_guides = [
         </p>
         <div class="text-center">
             <?php get_template_part('template-parts/components/button', null, [
-                'href' => home_url('/contact-us/'),
-                'text' => 'Enquire now',
+                'href' => tailpress_enquiry_url(),
+                'text' => tailpress_t('Enquire now'),
                 'class' => 'px-12 py-2 text-[18px]',
                 'style' => 'dark-solid'
             ]); ?>

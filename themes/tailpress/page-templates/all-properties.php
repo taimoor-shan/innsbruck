@@ -49,7 +49,7 @@ $loop_args = [
                     <button type="button" @click="updateFilter('type', '')"
                         class="inline-flex items-center justify-center font-medium no-underline transition-colors hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none rounded-md appearance-none cursor-pointer h-9 px-3 text-[14px] leading-[20px]"
                         :class="!currentType ? 'bg-primary text-white hover:bg-primary/90 hover:text-white' : 'border border-gray/20 bg-white hover:bg-accent/90 hover:text-dark text-dark'">
-                        All Types
+                        <?php echo esc_html(tailpress_t('All Types')); ?>
                     </button>
                     <?php foreach ($property_types as $term): ?>
                         <button type="button" @click="updateFilter('type', '<?php echo esc_js($term->slug); ?>')"
@@ -181,6 +181,7 @@ $loop_args = [
 
                 const formData = new FormData();
                 formData.append('action', 'filter_properties');
+                formData.append('lang', '<?php echo tailpress_is_german() ? 'de' : 'en'; ?>');
                 formData.append('property_type', this.currentType);
                 formData.append('property_status', this.currentStatus);
                 formData.append('paged', this.paged);

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ICA Schema and llms.txt
  * Description: Structured data (Apartment, lease Offer, ApartmentComplex) built from the apartment fields, plus /llms.txt for AI assistants. Long-term lease only.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Innsbruck City Apartments
  */
 
