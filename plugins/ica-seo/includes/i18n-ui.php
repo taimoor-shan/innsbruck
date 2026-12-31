@@ -63,6 +63,7 @@ add_filter('wp_nav_menu_objects', function ($items) {
             $item->attr_title = 'English';
             $item->url        = $english ? $english : home_url('/');
             $item->classes    = array_diff((array) $item->classes, ['current-menu-item', 'current-menu-ancestor', 'current-menu-parent']);
+            $item->current    = false; // no aria-current on the link to the English page
         } elseif (trim($item->title) === 'Home') {
             $item->title = ica_t('Home');
             $item->url   = home_url('/de/');
@@ -75,8 +76,9 @@ add_filter('wp_nav_menu_objects', function ($items) {
 
 /**
  * True when the enquiry form is shown on, or was sent from, a German page.
- * CF7 validates a submission over the REST API, where there is no current
- * page, so the page the form was on is read from the submission.
+ * CF7 validates over the REST API, where there is no current page. The page the
+ * form was on is read from the submission, or from the referer when the browser
+ * fetches the validation messages.
  */
 function ica_form_is_german() {
     if (ica_seo_is_german()) {
@@ -84,11 +86,26 @@ function ica_form_is_german() {
     }
     $id  = isset($_POST['_wpcf7_container_post']) ? (int) $_POST['_wpcf7_container_post'] : 0;
     $uri = $id ? (string) get_page_uri($id) : '';
+    if (!$id && defined('REST_REQUEST') && REST_REQUEST) {
+        $uri = ltrim((string) wp_parse_url((string) wp_get_raw_referer(), PHP_URL_PATH), '/');
+    }
     return $uri === 'de' || strpos($uri, 'de/') === 0;
 }
 
+// Apartment types: only the visible text is German. The submitted value stays
+// English, so it passes CF7's validation and the enquiry email is unchanged.
+add_filter('wpcf7_form_elements', function ($html) {
+    if (!ica_form_is_german()) {
+        return $html;
+    }
+    return strtr($html, [
+        '>Select Type</option>'        => '>Bitte wählen</option>',
+        '>Luxury Units</option>'       => '>Luxuswohnungen</option>',
+        '>Premium Apartments</option>' => '>Premium-Wohnungen</option>',
+    ]);
+});
+
 // Runs after ica-compliance (priority 10), so it sees the final English form.
-// "German|English" options show German and put the English value in the email.
 add_filter('wpcf7_contact_form_properties', function ($properties) {
     if (is_admin() || !ica_form_is_german()) {
         return $properties;
@@ -102,9 +119,6 @@ add_filter('wpcf7_contact_form_properties', function ($properties) {
             'Phone Number'                      => 'Telefonnummer',
             '(include country code)'            => '(mit Ländervorwahl)',
             'Apartment Type'                    => 'Art der Wohnung',
-            '"Select Type"'                     => '"Bitte wählen"',
-            '"Luxury Units"'                    => '"Luxuswohnungen|Luxury Units"',
-            '"Premium Apartments"'              => '"Premium-Wohnungen|Premium Apartments"',
             'Number of Occupants'               => 'Anzahl der Personen',
             'Maximum 4'                         => 'Maximal 4',
             'Preferred Move-in or Viewing Date' => 'Gewünschter Einzugs- oder Besichtigungstermin',
