@@ -63,7 +63,7 @@
                             </svg>
                         </div>
                         <span
-                            class="block text-left ml-[12px] text-[14px] leading-[20px]"><?php echo nl2br(esc_html($contact_address)); ?></span>
+                            class="block text-left ml-[12px] text-[14px] leading-[20px]"><?php echo nl2br(esc_html(tailpress_t($contact_address))); ?></span>
                     </li>
                     <li class="items-start flex text-left mt-[12px]">
                         <div class="w-5 h-5 mt-[2px] shrink-0">

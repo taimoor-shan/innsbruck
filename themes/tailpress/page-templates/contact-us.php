@@ -30,7 +30,7 @@ $contact_email = get_theme_mod('contact_email', 'ibk.cityapartments@gmail.com');
 
 <section class="py-12 md:py-20 bg-background">
     <div class="container mx-auto px-4">
-        <h2 class="text-xl md:text-3xl lg:text-4xl font-semibold mb-6 md:mb-7">Request Information</h2>
+        <h2 class="text-xl md:text-3xl lg:text-4xl font-semibold mb-6 md:mb-7"><?php echo esc_html(tailpress_t('Request Information')); ?></h2>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-10 lg:gap-12 xl:gap-16 mx-auto">
             <div class="lg:col-span-8">
@@ -116,7 +116,7 @@ $contact_email = get_theme_mod('contact_email', 'ibk.cityapartments@gmail.com');
                 </div> -->
                 <div class="rounded-lg border bg-dark text-light contact_info">
                     <div class="p-4 md:p-8">
-                        <h2 class="text-xl md:text-2xl font-medium mb-4 md:mb-8">Contact Information</h2>
+                        <h2 class="text-xl md:text-2xl font-medium mb-4 md:mb-8"><?php echo esc_html(tailpress_t('Contact Information')); ?></h2>
                         <div class="space-y-3 md:space-y-4">
                             <div class="flex items-start space-x-2 md:space-x-3"><svg xmlns="http://www.w3.org/2000/svg"
                                     width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -128,9 +128,9 @@ $contact_email = get_theme_mod('contact_email', 'ibk.cityapartments@gmail.com');
                                     <circle cx="12" cy="10" r="3"></circle>
                                 </svg>
                                 <div>
-                                    <p class="font-semibold text-sm md:text-base">Address</p>
+                                    <p class="font-semibold text-sm md:text-base"><?php echo esc_html(tailpress_t('Address')); ?></p>
                                     <p class="text-xs md:text-sm text-muted-foreground">
-                                        <?php echo nl2br(esc_html($contact_address)); ?>
+                                        <?php echo nl2br(esc_html(tailpress_t($contact_address))); ?>
                                     </p>
                                 </div>
                             </div>
@@ -143,10 +143,10 @@ $contact_email = get_theme_mod('contact_email', 'ibk.cityapartments@gmail.com');
                                     </path>
                                 </svg>
                                 <div>
-                                    <p class="font-semibold text-sm md:text-base">Phone</p>
+                                    <p class="font-semibold text-sm md:text-base"><?php echo esc_html(tailpress_t('Phone')); ?></p>
                                     <?php if ($contact_whatsapp_label): ?>
                                         <p class="text-xs text-primary">
-                                            <?php echo esc_html($contact_whatsapp_label); ?>
+                                            <?php echo esc_html(tailpress_t($contact_whatsapp_label)); ?>
                                         </p>
                                     <?php endif; ?>
                                     <p class="text-xs md:text-sm text-muted-foreground">
@@ -163,7 +163,7 @@ $contact_email = get_theme_mod('contact_email', 'ibk.cityapartments@gmail.com');
                                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
                                 </svg>
                                 <div>
-                                    <p class="font-semibold text-sm md:text-base">Email</p>
+                                    <p class="font-semibold text-sm md:text-base"><?php echo esc_html(tailpress_t('Email')); ?></p>
                                     <p class="text-xs md:text-sm text-muted-foreground break-all">
                                         <a href="mailto:<?php echo esc_attr($contact_email); ?>"
                                             class="text-inherit no-underline hover:text-primary transition-colors"><?php echo esc_html($contact_email); ?></a>

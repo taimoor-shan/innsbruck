@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ICA SEO Redirects
  * Description: Redirects for retired or changed URLs, 410 for removed pages, and language tags and wording for the German section (/de/).
- * Version: 1.4.0
+ * Version: 1.5.0
  * Author: Innsbruck City Apartments
  */
 
@@ -62,5 +62,7 @@ add_action('template_redirect', function () {
     }
 }, 1);
 
+require_once __DIR__ . '/includes/polylang.php';
 require_once __DIR__ . '/includes/i18n.php';
 require_once __DIR__ . '/includes/i18n-ui.php';
+require_once __DIR__ . '/includes/i18n-setup.php';

@@ -2,6 +2,10 @@
 /**
  * German section (/de/): page language and hreflang links.
  *
+ * With Polylang set up (see polylang.php) the language comes from Polylang,
+ * which also prints the hreflang links. The rest of this file is what the
+ * site uses without Polylang.
+ *
  * German content lives in pages under the /de/ parent page. A page pair is
  * linked with post meta on each side:
  *   ica_alt_en  (on the German page)  full URL of the English equivalent
@@ -14,9 +18,15 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * True on the /de/ hub page and any page below it.
+ * True when the current page is German.
  */
 function ica_seo_is_german() {
+    if (ica_polylang_ready()) {
+        $lang = pll_current_language();
+        if ($lang) {
+            return $lang === 'de';
+        }
+    }
     if (!is_page()) {
         return false;
     }
@@ -37,7 +47,7 @@ add_filter('wpseo_locale', function ($locale) {
 });
 
 add_action('wp_head', function () {
-    if (!is_singular()) {
+    if (ica_polylang_ready() || !is_singular()) {
         return;
     }
     $id   = get_queried_object_id();

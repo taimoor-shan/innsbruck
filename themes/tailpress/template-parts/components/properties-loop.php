@@ -103,8 +103,8 @@ if ($query->have_posts()):
                 'format' => '?paged=%#%',
                 'current' => max(1, get_query_var('paged')),
                 'total' => $query->max_num_pages,
-                'prev_text' => __('&laquo; Previous', 'tailpress'),
-                'next_text' => __('Next &raquo;', 'tailpress'),
+                'prev_text' => tailpress_t('&laquo; Previous'),
+                'next_text' => tailpress_t('Next &raquo;'),
             ));
             ?>
         </div>
@@ -114,6 +114,6 @@ if ($query->have_posts()):
 
 <?php else: ?>
     <div class="text-center py-12">
-        <p class="text-gray text-lg">No properties found matching your criteria.</p>
+        <p class="text-gray text-lg"><?php echo esc_html(tailpress_t('No properties found matching your criteria.')); ?></p>
     </div>
 <?php endif; ?>

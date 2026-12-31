@@ -14,8 +14,16 @@ function ica_schema_address() {
     );
 }
 
+/** Text in the language of the current page (German wording: ica-seo). */
+function ica_schema_t($text) {
+    return function_exists('ica_t') ? ica_t($text) : $text;
+}
+
+/** Units in the language of the current page; English for llms.txt. */
 function ica_schema_units() {
+    $german = function_exists('ica_seo_is_german') && did_action('wp') && ica_seo_is_german();
     $posts = get_posts(array(
+        'lang'           => $german ? 'de' : 'en', // read by Polylang, ignored without it
         'post_type'      => 'accommodation',
         'post_status'    => 'publish',
         'posts_per_page' => 50,
@@ -80,14 +88,14 @@ function ica_schema_unit_nodes($post) {
     if ($geo) {
         $apt['geo'] = $geo;
     }
-    $features = array(array('@type' => 'LocationFeatureSpecification', 'name' => 'Fully furnished', 'value' => true));
+    $features = array(array('@type' => 'LocationFeatureSpecification', 'name' => ica_schema_t('Fully furnished'), 'value' => true));
     if (get_post_meta($id, 'balcony', true) === '1') {
-        $features[] = array('@type' => 'LocationFeatureSpecification', 'name' => 'Private balcony', 'value' => true);
+        $features[] = array('@type' => 'LocationFeatureSpecification', 'name' => ica_schema_t('Private balcony'), 'value' => true);
     }
     if (get_post_meta($id, 'jacuzzi', true) === '1') {
-        $features[] = array('@type' => 'LocationFeatureSpecification', 'name' => 'Jacuzzi on private balcony', 'value' => true);
+        $features[] = array('@type' => 'LocationFeatureSpecification', 'name' => ica_schema_t('Jacuzzi on private balcony'), 'value' => true);
     }
-    $features[] = array('@type' => 'LocationFeatureSpecification', 'name' => 'Lift', 'value' => false);
+    $features[] = array('@type' => 'LocationFeatureSpecification', 'name' => ica_schema_t('Lift'), 'value' => false);
     $apt['amenityFeature'] = $features;
 
     $nodes = array($apt);
@@ -120,9 +128,9 @@ function ica_schema_unit_nodes($post) {
 function ica_schema_price_description($id) {
     $note = trim((string) get_post_meta($id, 'price_note', true));
     if ($note === '') {
-        $note = 'Utilities included, fully furnished';
+        $note = ica_schema_t('Utilities included, fully furnished');
     }
-    return 'Monthly rent for a long-term lease. ' . rtrim($note, '.') . '.';
+    return ica_schema_t('Monthly rent for a long-term lease.') . ' ' . rtrim($note, '.') . '.';
 }
 
 function ica_schema_building_node($units) {
@@ -131,7 +139,7 @@ function ica_schema_building_node($units) {
         '@id'         => home_url('/#building'),
         'name'        => 'Innsbruck City Apartments, Heiliggeiststrasse 2',
         'url'         => home_url('/'),
-        'description' => 'Historic building in central Innsbruck with fully furnished apartments for long-term lease, directly from the owner. Not for sale and not a holiday rental. No lift, no pets.',
+        'description' => ica_schema_t('Historic building in central Innsbruck with fully furnished apartments for long-term lease, directly from the owner. Not for sale and not a holiday rental. No lift, no pets.'),
         'address'     => ica_schema_address(),
         'petsAllowed' => false,
         'numberOfAccommodationUnits' => count($units),
@@ -161,7 +169,7 @@ add_action('wp_head', function () {
         }
         $graph = ica_schema_unit_nodes($post);
         $graph[] = ica_schema_building_node(ica_schema_units());
-    } elseif (is_front_page() || is_page('apartments')) {
+    } elseif (is_front_page() || is_page_template('page-templates/all-properties.php')) {
         $units = ica_schema_units();
         $graph[] = ica_schema_building_node($units);
         foreach ($units as $u) {
