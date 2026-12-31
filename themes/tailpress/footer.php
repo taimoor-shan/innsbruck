@@ -29,12 +29,12 @@
                 ?>
 
                 <p class="mb-0 text-white text-[14px] leading-[20px] mt-6">
-                    <?php bloginfo('description'); ?>
+                    <?php echo esc_html(tailpress_t(html_entity_decode(get_bloginfo('description'), ENT_QUOTES, 'UTF-8'))); ?>
                 </p>
             </div>
             <div class="md:col-span-2"></div>
             <div class="col-span-1 md:col-span-3">
-                <h4 class="font-semibold mb-[16px] text-[18px] leading-[28px] text-primary">Quick Links</h4>
+                <h4 class="font-semibold mb-[16px] text-[18px] leading-[28px] text-primary"><?php echo esc_html(tailpress_t('Quick Links')); ?></h4>
                 <?php
                 wp_nav_menu([
                     'theme_location' => 'primary',
@@ -52,7 +52,7 @@
             $contact_email = get_theme_mod('contact_email', 'ibk.cityapartments@gmail.com');
             ?>
             <div class="col-span-1 md:col-span-3">
-                <h4 class="font-semibold mb-[16px] text-[18px] leading-[28px] text-primary">Contact Info</h4>
+                <h4 class="font-semibold mb-[16px] text-[18px] leading-[28px] text-primary"><?php echo esc_html(tailpress_t('Contact Info')); ?></h4>
                 <ul>
                     <li class="items-start flex text-left">
                         <div class="w-5 h-5 mt-[2px] shrink-0">
@@ -77,7 +77,7 @@
                         <div class="text-left ml-[12px] text-[14px] leading-[20px]">
                             <?php if ($contact_whatsapp_label): ?>
                                 <span
-                                    class="block text-left text-[12px] leading-[16px] text-primary mb-2"><?php echo esc_html($contact_whatsapp_label); ?></span>
+                                    class="block text-left text-[12px] leading-[16px] text-primary mb-2"><?php echo esc_html(tailpress_t($contact_whatsapp_label)); ?></span>
                             <?php endif; ?>
                             <a href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $contact_phone)); ?>"
                                 class="text-left text-inherit no-underline hover:transition-colors"><?php echo esc_html($contact_phone); ?></a>
@@ -119,12 +119,12 @@
         <div class="border-t text-center mt-12 border-[rgb(107,_114,_128)] pt-8 pr-0 pb-0 pl-0">
             <p class="text-center text-[14px] leading-[20px] mb-4">
                 <?php $i = 0; foreach ($legal_links as $label => $url): ?>
-                    <?php echo $i++ ? ' &middot; ' : ''; ?><a href="<?php echo esc_url($url); ?>" class="text-inherit no-underline hover:text-primary transition-colors"><?php echo esc_html($label); ?></a>
+                    <?php echo $i++ ? ' &middot; ' : ''; ?><a href="<?php echo esc_url($url); ?>" class="text-inherit no-underline hover:text-primary transition-colors"><?php echo esc_html(tailpress_t($label)); ?></a>
                 <?php endforeach; ?>
-                <?php echo $i ? ' &middot; ' : ''; ?><a href="#cookie-settings" role="button" class="cky-banner-element text-inherit no-underline hover:text-primary transition-colors" data-ica-cookie-settings>Cookie settings</a>
+                <?php echo $i ? ' &middot; ' : ''; ?><a href="#cookie-settings" role="button" class="cky-banner-element text-inherit no-underline hover:text-primary transition-colors" data-ica-cookie-settings><?php echo esc_html(tailpress_t('Cookie settings')); ?></a>
             </p>
             <p class="text-center text-[rgb(107,_114,_128)] text-[14px] leading-[20px] mb-0">&copy; <?php echo date('Y'); ?>
-                <?= bloginfo('name') ?>. All rights reserved.</p>
+                <?= bloginfo('name') ?>. <?php echo esc_html(tailpress_t('All rights reserved.')); ?></p>
         </div>
     </div>
 

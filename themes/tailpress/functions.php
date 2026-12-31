@@ -302,6 +302,23 @@ add_action('admin_head', 'fix_svg_display');
 
 
 /**
+ * Text in the language of the current page. The German wording lives in the
+ * ica-seo plugin; without it the English text is shown.
+ */
+function tailpress_t($text)
+{
+    return function_exists('ica_t') ? ica_t($text) : $text;
+}
+
+/**
+ * Enquiry page in the language of the current page.
+ */
+function tailpress_enquiry_url()
+{
+    return function_exists('ica_enquiry_url') ? ica_enquiry_url() : home_url('/contact-us/');
+}
+
+/**
  * Add Tailwind classes to menu items
  */
 function tailpress_nav_menu_add_li_class($classes, $item, $args, $depth)
@@ -565,7 +582,9 @@ function validate_cf7_checkin_date($result, $tag) {
     if (!$selected || $selected < $today) {
         $result->invalidate(
             $tag,
-            'Please select today or a future date.'
+            function_exists('ica_form_is_german') && ica_form_is_german()
+                ? 'Bitte wählen Sie heute oder ein späteres Datum.'
+                : 'Please select today or a future date.'
         );
     }
 
