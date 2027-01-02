@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ICA Compliance and Forms
  * Description: Enquiry-form wording, privacy notice, honeypot anti-spam and legal-page helpers for Innsbruck City Apartments.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Author: Innsbruck City Apartments
  */
 
@@ -42,6 +42,11 @@ add_filter('wpcf7_contact_form_properties', function ($properties) {
             $extras = '<div class="ica-extras">'
                 . '<div class="ica-hp" style="display:none" hidden aria-hidden="true"><label>Leave this field empty <input type="text" name="ica_website" value="" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>'
                 . $notice . '</div>';
+            // Without this tag CF7 puts the Cloudflare Turnstile box at the top of the form.
+            // The form card is always light, so the box must not follow the visitor's dark mode.
+            if (strpos($form, '[turnstile') === false) {
+                $extras .= '<div class="mt-4">[turnstile theme:light]</div>';
+            }
             $form = preg_replace('/(<div class="mt-6">\s*\[submit)/', $extras . '$1', $form, 1);
         }
         $properties['form'] = $form;
